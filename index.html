@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#185FA5">
+<title>เช็คแถว — น้ำขุ่นวิทยา</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;font-family:'Sarabun',sans-serif}
+html,body{height:100%;background:#f0f2f5}
+.app{max-width:430px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;background:#f0f2f5;position:relative}
+/* PAGES */
+.page{display:none;flex-direction:column;min-height:100vh}
+.page.active{display:flex}
+/* TOPBAR */
+.topbar{background:#185FA5;padding:14px 16px 12px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.tb-left{display:flex;flex-direction:column}
+.tb-title{color:#fff;font-size:16px;font-weight:600}
+.tb-sub{color:#B5D4F4;font-size:11px;margin-top:1px}
+.tb-back{padding:6px 12px;border-radius:999px;background:rgba(255,255,255,0.18);color:#fff;font-size:12px;cursor:pointer;border:none;font-family:inherit}
+/* BODY SCROLL */
+.body{padding:14px;flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+/* CARDS */
+.card{background:#fff;border-radius:14px;margin-bottom:12px;overflow:hidden;border:0.5px solid #ebebeb}
+.card-head{padding:11px 14px;border-bottom:0.5px solid #f2f2f2;display:flex;justify-content:space-between;align-items:center}
+.card-title{font-size:13px;font-weight:600;color:#111}
+.card-sub{font-size:11px;color:#bbb}
+/* FORMS */
+select,input[type=date],input[type=text],input[type=password]{height:42px;padding:0 14px;border:0.5px solid #ddd;border-radius:10px;font-size:14px;color:#111;background:#fff;width:100%;outline:none;font-family:inherit;appearance:none;-webkit-appearance:none}
+select:focus,input:focus{border-color:#185FA5;box-shadow:0 0 0 3px rgba(24,95,165,0.1)}
+/* BUTTONS */
+.btn{height:42px;padding:0 18px;border-radius:10px;font-size:14px;font-weight:500;cursor:pointer;border:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;font-family:inherit;transition:opacity 0.15s,transform 0.1s}
+.btn:active{opacity:0.85;transform:scale(0.97)}
+.btn-primary{background:#185FA5;color:#fff}
+.btn-green{background:#0F6E56;color:#fff}
+.btn-outline{background:#fff;color:#185FA5;border:0.5px solid #B5D4F4}
+.btn-gray{background:#f5f5f5;color:#555;border:0.5px solid #e8e8e8}
+.btn-full{width:100%}
+.btn-sm{height:34px;padding:0 12px;font-size:12px;border-radius:8px}
+.btn:disabled{opacity:0.55;cursor:not-allowed}
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:12px}
+.stat{background:#fff;border-radius:10px;padding:9px 4px;text-align:center;border:0.5px solid #ebebeb}
+.stat-n{font-size:20px;font-weight:600}
+.stat-l{font-size:9px;color:#aaa;margin-top:2px}
+/* SESSION PILLS */
+.sess-row{display:flex;gap:7px;margin-bottom:12px}
+.sess-btn{padding:7px 16px;border-radius:999px;font-size:13px;cursor:pointer;border:0.5px solid #ddd;color:#888;background:#fff;font-family:inherit;transition:all 0.15s}
+.sess-btn.on{background:#185FA5;color:#fff;border-color:#185FA5;font-weight:600}
+/* STUDENT LIST */
+.s-item{display:flex;align-items:center;padding:10px 14px;border-bottom:0.5px solid #f5f5f5;gap:8px}
+.s-item:last-child{border-bottom:none}
+.s-no{font-size:10px;color:#ccc;width:18px;text-align:center;flex-shrink:0;font-weight:500}
+.s-info{flex:1;min-width:0}
+.s-name{font-size:13px;font-weight:500;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s-id{font-size:10px;color:#bbb;margin-top:1px}
+.att-btns{display:flex;gap:4px;flex-shrink:0}
+.ab{min-width:38px;height:34px;padding:0 7px;border-radius:8px;border:1px solid #e5e5e5;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:12px;font-weight:500;background:#fff;transition:all 0.12s;user-select:none;font-family:inherit}
+.ab:active{transform:scale(0.9)}
+.ab.sel-p{background:#EAF3DE;border-color:#3B6D11;color:#3B6D11}
+.ab.sel-l{background:#FAEEDA;border-color:#854F0B;color:#854F0B}
+.ab.sel-a{background:#FCEBEB;border-color:#A32D2D;color:#A32D2D}
+.ab.sel-lv{background:#E6F1FB;border-color:#185FA5;color:#185FA5}
+/* BADGES */
+.badge{display:inline-flex;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:500}
+.bp{background:#EAF3DE;color:#3B6D11}
+.bl{background:#FAEEDA;color:#854F0B}
+.ba{background:#FCEBEB;color:#A32D2D}
+.blv{background:#E6F1FB;color:#185FA5}
+.bg{background:#f5f5f5;color:#888}
+/* NOTICES */
+.notice{padding:11px 14px;border-radius:10px;font-size:13px;margin-bottom:12px;border:0.5px solid;line-height:1.5}
+.notice.info{background:#E6F1FB;border-color:#B5D4F4;color:#0C447C}
+.notice.success{background:#EAF3DE;border-color:#C0DD97;color:#27500A}
+.notice.error{background:#FCEBEB;border-color:#F09595;color:#791F1F}
+.notice.loading{background:#f8f8f8;border-color:#e0e0e0;color:#888}
+/* METRIC GRID */
+.metric-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:14px}
+.mc{background:#fff;border-radius:12px;padding:13px 15px;border:0.5px solid #ebebeb}
+.mc-l{font-size:11px;color:#aaa;margin-bottom:3px}
+.mc-v{font-size:24px;font-weight:600}
+/* REPORT ROWS */
+.report-row{padding:10px 14px;border-bottom:0.5px solid #f5f5f5;display:flex;justify-content:space-between;align-items:center}
+.report-row:last-child{border-bottom:none}
+.rr-name{font-size:13px;font-weight:500;color:#111}
+.rr-sub{font-size:10px;color:#bbb;margin-top:1px}
+/* HOME PAGE */
+.home-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;padding:48px 32px 32px;text-align:center}
+.home-logo{width:108px;height:108px;border-radius:50%;background:#fff;border:0.5px solid #e8e8e8;display:flex;align-items:center;justify-content:center;margin-bottom:18px;overflow:hidden}
+.home-logo img{width:90px;height:90px;object-fit:contain}
+.home-year{display:inline-block;padding:3px 14px;border-radius:999px;background:#E6F1FB;color:#0C447C;font-size:11px;font-weight:600;margin-bottom:14px}
+.home-name{font-size:18px;font-weight:600;color:#111;margin-bottom:5px}
+.home-sub{font-size:12px;color:#aaa;margin-bottom:40px;line-height:1.7}
+.home-main-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:18px;border-radius:16px;background:#185FA5;color:#fff;font-size:16px;font-weight:600;border:none;cursor:pointer;font-family:inherit;transition:opacity 0.15s,transform 0.1s}
+.home-main-btn:active{opacity:0.88;transform:scale(0.98)}
+.spacer{flex:1}
+.home-admin-btn{display:flex;align-items:center;gap:7px;padding:9px 20px;border-radius:999px;background:#fff;border:0.5px solid #e5e5e5;color:#aaa;font-size:13px;cursor:pointer;font-family:inherit}
+.home-foot{font-size:10px;color:#ccc;margin-top:12px}
+/* LOGIN */
+.login-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 32px;flex:1;text-align:center}
+.login-icon{font-size:52px;margin-bottom:16px}
+.login-title{font-size:20px;font-weight:600;color:#111;margin-bottom:5px}
+.login-sub{font-size:13px;color:#aaa;margin-bottom:32px}
+/* BOTTOM NAV */
+.bottom-nav{background:#fff;border-top:0.5px solid #eee;display:flex;padding:8px 0 max(14px,env(safe-area-inset-bottom))}
+.bn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:9px;color:#ccc;cursor:pointer;border:none;background:transparent;padding:4px 0;font-family:inherit}
+.bn.on{color:#185FA5}
+.bn i{font-size:22px}
+/* SPINNER */
+.spinner{display:inline-block;width:15px;height:15px;border:2.5px solid rgba(255,255,255,0.35);border-top-color:#fff;border-radius:50%;animation:spin 0.7s linear infinite;vertical-align:middle}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* ROW LAYOUT */
+.row{display:flex;gap:8px;margin-bottom:10px;align-items:center}
+.flex1{flex:1}
+/* SCORE */
+.score-bar-wrap{width:70px;height:6px;background:#eee;border-radius:3px;overflow:hidden;display:inline-block;vertical-align:middle;margin-right:6px}
+.score-bar-fill{height:100%;border-radius:3px;background:#185FA5}
+/* SECTION LABEL */
+.sec-label{font-size:11px;font-weight:600;color:#aaa;margin-bottom:9px;letter-spacing:0.5px;text-transform:uppercase}
+/* LINK */
+.link{color:#185FA5;text-decoration:none;font-size:13px;display:inline-flex;align-items:center;gap:5px}
+.link:hover{text-decoration:underline}
+/* CONDUCT TABLE */
+.conduct-row{display:flex;align-items:center;padding:9px 14px;border-bottom:0.5px solid #f5f5f5;gap:8px;font-size:12px}
+.conduct-row:last-child{border-bottom:none}
+.cn-no{color:#ccc;width:20px;text-align:center;font-size:11px}
+.cn-name{flex:1;font-weight:500;color:#111;font-size:13px}
+.cn-score{font-size:14px;font-weight:600;color:#185FA5;min-width:36px;text-align:right}
+/* SAFE AREA */
+@supports(padding-bottom: env(safe-area-inset-bottom)){
+  .bottom-nav{padding-bottom:max(14px,env(safe-area-inset-bottom))}
+}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="app">
+
+<!-- ===== HOME ===== -->
+<div class="page active" id="pg-home">
+  <div class="home-wrap">
+    <div class="home-logo">
+      <img src="logo.png" alt="โลโก้โรงเรียน" onerror="this.style.display='none';this.parentElement.innerHTML='🏫'">
+    </div>
+    <div class="home-year">ปีการศึกษา 2569</div>
+    <div class="home-name">โรงเรียนน้ำขุ่นวิทยา</div>
+    <div class="home-sub">อบจ.อุบลราชธานี<br>ระบบเช็คแถวนักเรียน</div>
+    <button class="home-main-btn" onclick="goCheckin()">
+      <i class="ti ti-clipboard-check"></i>
+      เช็คแถวนักเรียน
+    </button>
+    <div class="spacer"></div>
+    <button class="home-admin-btn" onclick="goAdmin()">
+      <i class="ti ti-settings" style="font-size:16px"></i>
+      แอดมิน
+    </button>
+    <div class="home-foot">931 คน &middot; 29 ห้องเรียน &middot; ม.1–ม.6</div>
+  </div>
+</div>
+
+<!-- ===== CHECKIN ===== -->
+<div class="page" id="pg-checkin">
+  <div class="topbar">
+    <div class="tb-left">
+      <div class="tb-title">เช็คแถวนักเรียน</div>
+      <div class="tb-sub" id="ci-date"></div>
+    </div>
+    <button class="tb-back" onclick="showPage('home')">← กลับ</button>
+  </div>
+  <div class="body">
+    <div class="sess-row">
+      <button class="sess-btn on" onclick="setSess('morning',this)">🌅 แถวเช้า</button>
+      <button class="sess-btn" onclick="setSess('evening',this)">🌆 แถวเย็น</button>
+    </div>
+    <div class="row">
+      <select id="ci-class" class="flex1" onchange="loadClass()">
+        <option value="">— เลือกชั้นเรียน —</option>
+      </select>
+    </div>
+    <div id="ci-notice"></div>
+    <div class="stats">
+      <div class="stat"><div class="stat-n" style="color:#0F6E56" id="cn-p">0</div><div class="stat-l">มา</div></div>
+      <div class="stat"><div class="stat-n" style="color:#854F0B" id="cn-l">0</div><div class="stat-l">สาย</div></div>
+      <div class="stat"><div class="stat-n" style="color:#A32D2D" id="cn-a">0</div><div class="stat-l">ขาด</div></div>
+      <div class="stat"><div class="stat-n" style="color:#185FA5" id="cn-lv">0</div><div class="stat-l">ลา</div></div>
+    </div>
+    <div class="row">
+      <button class="btn btn-gray btn-sm" onclick="markAll()"><i class="ti ti-check"></i> มาทั้งหมด</button>
+      <button class="btn btn-green btn-sm" onclick="saveToSheets()" id="save-btn"><i class="ti ti-device-floppy"></i> บันทึกลง Sheets</button>
+    </div>
+    <div class="card" id="ci-card">
+      <div style="padding:40px;text-align:center;font-size:13px;color:#bbb">เลือกชั้นเรียนเพื่อเริ่มเช็คแถว</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ADMIN LOGIN ===== -->
+<div class="page" id="pg-login">
+  <div class="login-wrap">
+    <div class="login-icon">🔐</div>
+    <div class="login-title">เข้าสู่ระบบแอดมิน</div>
+    <div class="login-sub">สำหรับผู้ดูแลระบบเท่านั้น</div>
+    <div style="width:100%;margin-bottom:10px">
+      <input type="password" id="pw-input" placeholder="รหัสผ่าน" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <button class="btn btn-primary btn-full" onclick="doLogin()">เข้าสู่ระบบ</button>
+    <div id="login-err" style="margin-top:12px;font-size:13px;color:#A32D2D;min-height:20px"></div>
+    <button style="margin-top:20px;background:none;border:none;color:#bbb;font-size:13px;cursor:pointer;font-family:inherit" onclick="showPage('home')">← กลับหน้าแรก</button>
+  </div>
+</div>
+
+<!-- ===== ADMIN ===== -->
+<div class="page" id="pg-admin">
+  <div class="topbar">
+    <div class="tb-left">
+      <div class="tb-title">แอดมิน</div>
+      <div class="tb-sub">โรงเรียนน้ำขุ่นวิทยา</div>
+    </div>
+    <button class="tb-back" onclick="doLogout()">ออกจากระบบ</button>
+  </div>
+  <div class="body" id="adm-body">
+
+    <!-- TAB: สถิติ -->
+    <div id="tab-stats">
+      <div class="sec-label">สถิติวันนี้</div>
+      <div class="metric-grid">
+        <div class="mc"><div class="mc-l">มาเรียน</div><div class="mc-v" style="color:#0F6E56" id="adm-p">—</div></div>
+        <div class="mc"><div class="mc-l">สาย</div><div class="mc-v" style="color:#854F0B" id="adm-l">—</div></div>
+        <div class="mc"><div class="mc-l">ขาด</div><div class="mc-v" style="color:#A32D2D" id="adm-a">—</div></div>
+        <div class="mc"><div class="mc-l">ลา</div><div class="mc-v" style="color:#185FA5" id="adm-lv">—</div></div>
+      </div>
+      <div class="sec-label">ค้นหาย้อนหลัง</div>
+      <div class="row">
+        <select id="adm-class" class="flex1">
+          <option value="">— ทุกชั้น —</option>
+        </select>
+        <input type="date" id="adm-date" style="flex:1">
+      </div>
+      <div class="row">
+        <select id="adm-sess" style="flex:1">
+          <option value="">— ทุกแถว —</option>
+          <option value="เช้า">แถวเช้า</option>
+          <option value="เย็น">แถวเย็น</option>
+        </select>
+        <button class="btn btn-primary btn-sm" onclick="loadReport()"><i class="ti ti-search"></i> ค้นหา</button>
+      </div>
+      <div id="adm-notice"></div>
+      <div class="card" id="report-card">
+        <div style="padding:30px;text-align:center;font-size:13px;color:#bbb">เลือกวันที่แล้วกดค้นหา</div>
+      </div>
+      <div style="text-align:center;margin-bottom:16px">
+        <a class="link" href="https://docs.google.com/spreadsheets/d/1DWiA2HtKvTQorYviA4LBoCnQnNpBdzQYDchkQZS9phg/edit" target="_blank">
+          <i class="ti ti-external-link" style="font-size:14px"></i> เปิด Google Sheets
+        </a>
+      </div>
+    </div>
+
+    <!-- TAB: คะแนน -->
+    <div id="tab-conduct" style="display:none">
+      <div class="sec-label">คะแนนความประพฤติ</div>
+      <div class="metric-grid">
+        <div class="mc"><div class="mc-l">หัก (สาย)</div><div class="mc-v" style="color:#854F0B" id="sc-late-show">-10</div></div>
+        <div class="mc"><div class="mc-l">หัก (ขาด)</div><div class="mc-v" style="color:#A32D2D" id="sc-absent-show">-20</div></div>
+      </div>
+      <div class="row">
+        <select id="conduct-class" class="flex1" onchange="loadConduct()">
+          <option value="">— เลือกชั้น —</option>
+        </select>
+      </div>
+      <div id="conduct-notice"></div>
+      <div class="card" id="conduct-card">
+        <div style="padding:30px;text-align:center;font-size:13px;color:#bbb">เลือกชั้นเรียน</div>
+      </div>
+    </div>
+
+    <!-- TAB: ตั้งค่า -->
+    <div id="tab-settings" style="display:none">
+      <div class="sec-label">ตั้งค่าคะแนน</div>
+      <div class="card" style="padding:16px">
+        <div style="margin-bottom:12px">
+          <div style="font-size:12px;color:#888;margin-bottom:5px">คะแนนเต็ม</div>
+          <input type="text" id="sc-max" value="100">
+        </div>
+        <div style="margin-bottom:12px">
+          <div style="font-size:12px;color:#888;margin-bottom:5px">หักคะแนน (สาย)</div>
+          <input type="text" id="sc-late" value="10">
+        </div>
+        <div style="margin-bottom:12px">
+          <div style="font-size:12px;color:#888;margin-bottom:5px">หักคะแนน (ขาด)</div>
+          <input type="text" id="sc-absent" value="20">
+        </div>
+        <div style="margin-bottom:16px">
+          <div style="font-size:12px;color:#888;margin-bottom:5px">หักคะแนน (ลา)</div>
+          <input type="text" id="sc-leave" value="5">
+        </div>
+        <button class="btn btn-primary btn-full" onclick="saveScoreSettings()"><i class="ti ti-check"></i> บันทึกเกณฑ์</button>
+      </div>
+      <div class="sec-label" style="margin-top:16px">รหัสผ่านแอดมิน</div>
+      <div class="card" style="padding:16px">
+        <div style="margin-bottom:12px">
+          <div style="font-size:12px;color:#888;margin-bottom:5px">รหัสผ่านใหม่</div>
+          <input type="password" id="new-pw" placeholder="ใส่รหัสผ่านใหม่">
+        </div>
+        <button class="btn btn-gray btn-full" onclick="changePass()"><i class="ti ti-lock"></i> เปลี่ยนรหัสผ่าน</button>
+        <div id="pw-msg" style="margin-top:8px;font-size:12px;text-align:center;color:#0F6E56;min-height:18px"></div>
+      </div>
+    </div>
+
+    <!-- TAB: จัดการนักเรียน -->
+    <div id="tab-manage" style="display:none">
+      <div class="sec-label">จัดการข้อมูลนักเรียน</div>
+      <div class="row">
+        <select id="mg-class" class="flex1" onchange="loadManageList()">
+          <option value="">— เลือกชั้นเรียน —</option>
+        </select>
+        <button class="btn btn-primary btn-sm" onclick="openAddStudent()">
+          <i class="ti ti-plus"></i> เพิ่ม
+        </button>
+      </div>
+      <div id="mg-search-row" style="display:none;margin-bottom:10px">
+        <input type="text" id="mg-search" placeholder="ค้นหาชื่อหรือเลขประจำตัว..." oninput="filterManageList()">
+      </div>
+      <div id="mg-notice"></div>
+      <div class="card" id="mg-card">
+        <div style="padding:30px;text-align:center;font-size:13px;color:#bbb">เลือกชั้นเรียน</div>
+      </div>
+    </div>
+
+    <!-- MODAL: เพิ่ม/แก้ไขนักเรียน -->
+    <div id="modal-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:200;align-items:flex-end;justify-content:center" onclick="closeModal(event)">
+      <div id="modal-box" style="background:#fff;border-radius:20px 20px 0 0;padding:24px;width:100%;max-width:430px;padding-bottom:max(24px,env(safe-area-inset-bottom))">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px">
+          <div id="modal-title" style="font-size:16px;font-weight:600;color:#111">เพิ่มนักเรียน</div>
+          <button style="background:none;border:none;font-size:22px;color:#bbb;cursor:pointer;padding:0;line-height:1" onclick="document.getElementById('modal-overlay').style.display='none'">×</button>
+        </div>
+        <div style="margin-bottom:12px">
+          <div style="font-size:12px;color:#888;margin-bottom:5px;font-weight:500">เลขประจำตัว</div>
+          <input type="text" id="m-sid" placeholder="เช่น 09100">
+        </div>
+        <div style="margin-bottom:12px">
+          <div style="font-size:12px;color:#888;margin-bottom:5px;font-weight:500">ชื่อ-สกุล</div>
+          <input type="text" id="m-name" placeholder="เช่น เด็กชายสมชาย ใจดี">
+        </div>
+        <div style="margin-bottom:12px">
+          <div style="font-size:12px;color:#888;margin-bottom:5px;font-weight:500">ชั้นเรียน</div>
+          <select id="m-class"></select>
+        </div>
+        <div style="margin-bottom:20px">
+          <div style="font-size:12px;color:#888;margin-bottom:5px;font-weight:500">สังกัดสี</div>
+          <select id="m-color">
+            <option value="แดง">🔴 แดง</option>
+            <option value="น้ำเงิน">🔵 น้ำเงิน</option>
+            <option value="เขียว">🟢 เขียว</option>
+            <option value="เหลือง">🟡 เหลือง</option>
+          </select>
+        </div>
+        <div id="modal-err" style="font-size:12px;color:#A32D2D;margin-bottom:10px;min-height:18px"></div>
+        <button class="btn btn-primary btn-full" onclick="saveStudent()" id="modal-save-btn">บันทึก</button>
+      </div>
+    </div>
+
+    <!-- MODAL: ยืนยันลบ -->
+    <div id="del-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:200;align-items:center;justify-content:center">
+      <div style="background:#fff;border-radius:16px;padding:24px;width:280px;text-align:center">
+        <div style="font-size:32px;margin-bottom:10px">🗑️</div>
+        <div style="font-size:15px;font-weight:600;color:#111;margin-bottom:6px">ยืนยันการลบ</div>
+        <div id="del-name" style="font-size:13px;color:#888;margin-bottom:20px"></div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-gray flex1" onclick="document.getElementById('del-overlay').style.display='none'">ยกเลิก</button>
+          <button class="btn flex1" style="background:#A32D2D;color:#fff" onclick="confirmDelete()">ลบ</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <div class="bottom-nav">
+    <button class="bn on" id="bn-stats" onclick="switchTab('stats',this)"><i class="ti ti-chart-bar"></i>สถิติ</button>
+    <button class="bn" id="bn-conduct" onclick="switchTab('conduct',this)"><i class="ti ti-star"></i>คะแนน</button>
+    <button class="bn" id="bn-manage" onclick="switchTab('manage',this)"><i class="ti ti-users"></i>นักเรียน</button>
+    <button class="bn" id="bn-settings" onclick="switchTab('settings',this)"><i class="ti ti-settings"></i>ตั้งค่า</button>
+  </div>
+</div>
+
+</div><!-- end .app -->
+
+<script>
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbykVeI0gBHzaT9ZuPmf2rGTTfSt1Ji7WPHpolIEKtvk9Ptecwu4coTj8E4YM1uigUI/exec";
+let ADMIN_PASS = "admin1234";
+
+const CLASSES = {
+  "11":"ม.1/1","12":"ม.1/2","13":"ม.1/3","14":"ม.1/4","15":"ม.1/5",
+  "21":"ม.2/1","22":"ม.2/2","23":"ม.2/3","24":"ม.2/4","25":"ม.2/5",
+  "31":"ม.3/1","32":"ม.3/2","33":"ม.3/3","34":"ม.3/4","35":"ม.3/5",
+  "41":"ม.4/1","42":"ม.4/2","43":"ม.4/3","44":"ม.4/4","45":"ม.4/5",
+  "51":"ม.5/1","52":"ม.5/2","53":"ม.5/3","54":"ม.5/4",
+  "61":"ม.6/1","62":"ม.6/2","63":"ม.6/3","64":"ม.6/4","65":"ม.6/5"
+};
+
+const STUDENTS = {"11": [["08900", "เด็กชายชวนากร แขมคำ", "แดง"], ["08901", "เด็กชายชิษณุพงศ์ พรำนัก", "น้ำเงิน"], ["08902", "เด็กชายญาโณทัย ศิลาไชย", "เขียว"], ["08903", "เด็กชายณัฐพนธ์ หาญกล้า", "เหลือง"], ["08904", "เด็กชายณัฐวัฒน์ สอนไชยยาติ", "แดง"], ["08905", "เด็กชายณัทกร สุกรี", "น้ำเงิน"], ["08906", "เด็กชายธนาวัฒน์ วรรณทวี", "เขียว"], ["08907", "เด็กชายธีรภัทร โพสุวรรณ", "เหลือง"], ["08908", "เด็กชายพรลภัส อินเอี่ยม", "แดง"], ["08909", "เด็กชายภูชินท์ เวียงคำ", "น้ำเงิน"], ["08910", "เด็กชายภูมิพัฒน์ พันโสรี", "เขียว"], ["08911", "เด็กชายรัชชานนท์ บุดดีสุข", "เหลือง"], ["08912", "เด็กชายศุภกร นำระนะ", "แดง"], ["08913", "เด็กหญิงกมลมาศ เจริญทัศน์", "น้ำเงิน"], ["08914", "เด็กหญิงกัญพัชญ์ คำแพง", "เขียว"], ["08915", "เด็กหญิงกุลจิรา เดชวงษ์", "เหลือง"], ["08916", "เด็กหญิงชญานี กันหาพันธ์", "แดง"], ["08917", "เด็กหญิงโชติกา โคตรบังคม", "น้ำเงิน"], ["08918", "เด็กหญิงณัชชา ทรงกลด", "เขียว"], ["08919", "เด็กหญิงเทพธิดา พารุนัย", "เหลือง"], ["08920", "เด็กหญิงธวัลรัตน์ ใจบิดา", "แดง"], ["08921", "เด็กหญิงปรียาภัทร เวทะเรียะ", "น้ำเงิน"], ["08922", "เด็กหญิงพัชราภรณ์ การะวงค์", "เขียว"], ["08923", "เด็กหญิงพิชชาภา บุตรสมาน", "เหลือง"], ["08924", "เด็กหญิงพิชญา สายทอง", "แดง"], ["08925", "เด็กหญิงพิมพ์ชนก จอมโคตร", "น้ำเงิน"], ["08926", "เด็กหญิงรวีภัทร์ เมียดตะแก", "เขียว"], ["08927", "เด็กหญิงรัชฏากร สมบัติ", "เหลือง"], ["08928", "เด็กหญิงลัดดาวัลย์ ระเวีย", "แดง"], ["08929", "เด็กหญิงวาสนา ไชยภักดิ์", "น้ำเงิน"], ["08930", "เด็กหญิงสิริวัฒนา คำสิงห์", "เขียว"], ["08931", "เด็กหญิงสุชานันท์ ศรีขันธ์", "เหลือง"], ["08932", "เด็กหญิงสุณิชา ดวงอินทร์", "แดง"], ["08933", "เด็กหญิงอริยาพร คำสุข", "น้ำเงิน"], ["08934", "เด็กหญิงอรุณกมล สุนิพัฒน์", "เขียว"]], "12": [["08935", "เด็กชายกฤติพงศ์ สุวรรณภูมิ", "เขียว"], ["08936", "เด็กชายกิตติกร ครองชัย", "เหลือง"], ["08937", "เด็กชายคฑาธิป สมสอน", "แดง"], ["08938", "เด็กชายจารุวัฒน์ ภาดาพันธ์", "น้ำเงิน"], ["08939", "เด็กชายจิรายุ เครือแก้ว", "เขียว"], ["08940", "เด็กชายชวรัตน์ เบ็ญปรัง", "เหลือง"], ["08941", "เด็กชายเดชาธร เนินทราย", "แดง"], ["08942", "เด็กชายปารเมศ ศรีมาศ", "น้ำเงิน"], ["08943", "เด็กชายพีระพงษ์ โพธิ์กลาง", "เขียว"], ["08944", "เด็กชายพุฒิพงศ์ เทียบเชิง", "เหลือง"], ["08945", "เด็กชายภูวเดช ทองรส", "แดง"], ["08946", "เด็กชายร่มเกล้า เจียระเนีย", "น้ำเงิน"], ["08947", "เด็กชายวิฆเนศ ชูช่วย", "เขียว"], ["08948", "เด็กชายอนุพงษ์ ผะกาหอม", "เหลือง"], ["08949", "เด็กชายเอกราช พรมเคน", "แดง"], ["08950", "เด็กหญิงขวัญชนก เดิมปินุ", "น้ำเงิน"], ["08951", "เด็กหญิงจันทร์นภา เบ้าคำ", "เขียว"], ["08952", "เด็กหญิงฐิตารีย์ ผิวขาว", "เหลือง"], ["08953", "เด็กหญิงณัฏฐณิชา โยธี", "แดง"], ["08954", "เด็กหญิงธัญชนก เหมือนสันเทียะ", "น้ำเงิน"], ["08955", "เด็กหญิงนิดาภรณ์ สินสิมหา", "เขียว"], ["08956", "เด็กหญิงยิ่งลักษณ์ เอกพรรษิษฐ์", "เหลือง"], ["08957", "เด็กหญิงรัตติญาพร วงศ์ใหญ่", "แดง"], ["08958", "เด็กหญิงลดาวัลย์ ระนะสวาย", "น้ำเงิน"], ["08959", "เด็กหญิงวณาวรรณ มนตรี", "เขียว"], ["08960", "เด็กหญิงศุภรัตน์ กะวันทา", "เหลือง"], ["08961", "เด็กหญิงศุภานัน ระบกเวีย", "แดง"], ["08962", "เด็กหญิงสุชาดา ไชยวุฒิ", "น้ำเงิน"], ["08963", "เด็กหญิงสุธิดา สุวรรณ", "เขียว"], ["08964", "เด็กหญิงอลิศา มูลคำ", "เหลือง"]], "13": [["08965", "เด็กชายชินกฤต คำพะทา", "แดง"], ["08966", "เด็กชายณัฐวัตร์ สุดวัน", "น้ำเงิน"], ["08967", "เด็กชายเตชัส พลเกษ", "เขียว"], ["08968", "เด็กชายธนวัฒน์ ดันนอก", "เหลือง"], ["08969", "เด็กชายธนวัฒน์ ปราศัย", "แดง"], ["08970", "เด็กชายธนัชพล ผางนิล", "น้ำเงิน"], ["08971", "เด็กชายธนากร จันทารมณ์", "เขียว"], ["08972", "เด็กชายธวัชชัย ผิวจันทร์", "เหลือง"], ["08973", "เด็กชายธีรวิทย์ กองไตรศรี", "แดง"], ["08974", "เด็กชายปรเมษฐ์ ทสาร", "น้ำเงิน"], ["08975", "เด็กชายปิยวัฒน์ ตรกสังข์", "เขียว"], ["08976", "เด็กชายพงศภัค มัตตะนา", "เหลือง"], ["08977", "เด็กชายพิชชากร บุตรดี", "แดง"], ["08978", "เด็กชายรัฐภูมิ ตังอังคนันท์", "น้ำเงิน"], ["08979", "เด็กชายเอกปวีณ์ ปัตถาสาย", "เขียว"], ["08980", "เด็กหญิงกนกดารินทร์ คูณปลูก", "เหลือง"], ["08981", "เด็กหญิงกัญญาภัค ไพพะนา", "แดง"], ["08982", "เด็กหญิงณัฐวีร์ พิลาแก้ว", "น้ำเงิน"], ["08983", "เด็กหญิงธิดารัตน์ ตอนสี", "เขียว"], ["08984", "เด็กหญิงนันธิดา ผิวอ่อน", "เหลือง"], ["08985", "เด็กหญิงประภาศิริ ธานี", "แดง"], ["08986", "เด็กหญิงปราริฉัตร สอนศรี", "น้ำเงิน"], ["08987", "เด็กหญิงพลอยไพลิน จันทะแพง", "เขียว"], ["08988", "เด็กหญิงพุทธิมา ขุนมิน", "เหลือง"], ["08989", "เด็กหญิงยุพรี ขาวสะอาด", "แดง"], ["08990", "เด็กหญิงวริศรา สบายเรื่อย", "น้ำเงิน"], ["08991", "เด็กหญิงสุชาดา จิตโภคา", "เขียว"], ["08992", "เด็กหญิงอภิญญา ต้นโพธิ์", "เหลือง"], ["08993", "เด็กหญิงอริสรา จากชัยภูมิ", "แดง"], ["08994", "เด็กหญิงอุบลวรรณ เพตะเข้", "น้ำเงิน"]], "14": [["08995", "เด็กชายกิตติคม แก้วบุตร", "เขียว"], ["08996", "เด็กชายณิรวัฒน์ มะปรางก่ำ", "เหลือง"], ["08997", "เด็กชายปกรณ์เกียรติ งามล้ำ", "แดง"], ["08998", "เด็กชายปริพัฒน์ ดวงเพ็ง", "น้ำเงิน"], ["08999", "เด็กชายปิยวัฒน์ เวทะเรียะ", "เขียว"], ["09000", "เด็กชายปุณกันต์ ลือตะนา", "เหลือง"], ["09001", "เด็กชายภูริภัท ลาประวัติ", "แดง"], ["09002", "เด็กชายภูวดล ทองระเมีย", "น้ำเงิน"], ["09003", "เด็กชายเมธาวี นามพรมมา", "เขียว"], ["09004", "เด็กชายวีรภัทร สุกรี", "เหลือง"], ["09005", "เด็กชายศักดิ์สิทธิ์ บุญร่วม", "แดง"], ["09006", "เด็กชายศักดิ์สิทธิ์ อาจสาลี", "น้ำเงิน"], ["09007", "เด็กชายสหรัฐ คำจีน", "เขียว"], ["09008", "เด็กชายสิทธิวัฒน์ อินทหลา", "เหลือง"], ["09009", "เด็กหญิงกวินตรา พลซา", "แดง"], ["09010", "เด็กหญิงกุลนัดดา ศรีมาบุตร", "น้ำเงิน"], ["09011", "เด็กหญิงจุฑารัตน์ จันดี", "เขียว"], ["09012", "เด็กหญิงชนิสรา ไชยภักดิ์", "เหลือง"], ["09013", "เด็กหญิงชาลิสา ภู่ระหงษ์", "แดง"], ["09014", "เด็กหญิงนภัสกร ศรศรี", "น้ำเงิน"], ["09015", "เด็กหญิงนริญญา บุดดาลี", "เขียว"], ["09016", "เด็กหญิงปวีณนุช มุชิกาวัน", "เหลือง"], ["09017", "เด็กหญิงพิชญดา สุภผา", "แดง"], ["09018", "เด็กหญิงภัคจิรา ทองไสล", "น้ำเงิน"], ["09019", "เด็กหญิงวัลภา เรืองธารา", "เขียว"], ["09020", "เด็กหญิงวิภาดา ทากะเมียด", "เหลือง"], ["09021", "เด็กหญิงสกาวรัตน์ ไพพะนา", "แดง"], ["09022", "เด็กหญิงสุพัตรา ไพพะนา", "น้ำเงิน"], ["09023", "เด็กหญิงสุภัสสร ภักดี", "เขียว"], ["09024", "เด็กหญิงสุภิญญา ปะติ", "เหลือง"]], "15": [["09025", "เด็กชายเกริกเกียรติ พะวงศ์", "แดง"], ["09026", "เด็กชายเกียรติศักดิ์ พะวงศ์", "น้ำเงิน"], ["09027", "เด็กชายณฐาภพ วรรณทวี", "เขียว"], ["09028", "เด็กชายทรงพล จุติยะ", "เหลือง"], ["09029", "เด็กชายธนากรณ์ นิสสัย", "แดง"], ["09030", "เด็กชายธันวา พิมพ์สูงเนิน", "น้ำเงิน"], ["09031", "เด็กชายธีรยุทธ์ เทศไชย", "เขียว"], ["09032", "เด็กชายธีระพัฒน์ คำนัล", "เหลือง"], ["09033", "เด็กชายประกายสิทธิ์ คำมาโฮม", "แดง"], ["09034", "เด็กชายพรหมพิริยะ บัวโรย", "น้ำเงิน"], ["09035", "เด็กชายพุฒิพงศ์ โคตรทอง", "เขียว"], ["09036", "เด็กชายภูวดล บุญคุณ", "เหลือง"], ["09037", "เด็กชายสุระพงษ์ พาที", "แดง"], ["09038", "เด็กชายอิทธิฤทธิ์ สร้อยตา", "น้ำเงิน"], ["09059", "เด็กชายภูวดล เหลาสา", "น้ำเงิน"], ["09060", "เด็กชายอนุวัฒน์ วรรณทา", "เหลือง"], ["09039", "เด็กหญิงกัญญาพัชร นวนไชย", "เขียว"], ["09040", "เด็กหญิงกุลภัศร์ จันทาดี", "เหลือง"], ["09041", "เด็กหญิงจิราภา ไสยา", "แดง"], ["09042", "เด็กหญิงจิราภา อุรุวงษ์", "น้ำเงิน"], ["09043", "เด็กหญิงญาณัจฉรา พรมสอน", "เขียว"], ["09044", "เด็กหญิงนลินญา คำศรี", "เหลือง"], ["09045", "เด็กหญิงปานกมล วันวงษ์", "แดง"], ["09046", "เด็กหญิงปวริสา เจียตินะ", "น้ำเงิน"], ["09047", "เด็กหญิงปิยะดา พารุนัย", "เขียว"], ["09048", "เด็กหญิงวรรรธนพร ปิรัง", "เหลือง"], ["09049", "เด็กหญิงวรัญญา ศรีอนุช", "แดง"], ["09050", "เด็กหญิงอนันตญา ลายรินทร์", "น้ำเงิน"], ["09051", "เด็กหญิงอริยา ดาสา", "เขียว"]], "21": [["08597", "เด็กชายกรวิชญ์ ระตะโม", "เขียว"], ["08598", "เด็กชายก้องภพ  ไชยสุวรรณ", "แดง"], ["08599", "เด็กชายชัชนันท์ โคตสารี", "น้ำเงิน"], ["08600", "เด็กชายชัยมงคล  สิงห์โต", "เหลือง"], ["08601", "เด็กชายธีระพัฒน์   สัจจทิพวรรณ", "เขียว"], ["08602", "เด็กชายนพคุณ ทองรส", "แดง"], ["08603", "เด็กชายนิรันทร์ โนนจันทร์", "น้ำเงิน"], ["08604", "เด็กชายปรัชญา กัญญาพันธ์", "เหลือง"], ["08605", "เด็กชายปรีดาพัฒน์  ปัญจภิรมย์กุล", "เขียว"], ["08606", "เด็กชายปีแสง  พื้นดอนเค็ง", "แดง"], ["08607", "เด็กชายพัสกร คำเลิศ", "น้ำเงิน"], ["08608", "เด็กชายยุทธศักดิ์ เก่งพิลา", "เหลือง"], ["08609", "เด็กชายสิตรายุ บุญเพ็ง", "เขียว"], ["08610", "เด็กชายสุรนาท  เมียดตะแก", "แดง"], ["08611", "เด็กชายอนุชา เครือเเก้ว", "น้ำเงิน"], ["08612", "เด็กหญิงเกวลิน  เมียดตะแก", "เหลือง"], ["08614", "เด็กหญิงกชกร  ศรพงษ์", "แดง"], ["08615", "เด็กหญิงกวินทิพย์ อินสุวรรณ", "น้ำเงิน"], ["08616", "เด็กหญิงกวิสรา มหาวรรณ์", "เหลือง"], ["08617", "เด็กหญิงจุฑานิภัคร  เชื้อแนว", "เขียว"], ["08618", "เด็กหญิงฉัตรทภรณ์ อินสุวรรณ", "แดง"], ["08619", "เด็กหญิงณัชชา  ยอดแก้ว", "น้ำเงิน"], ["08620", "เด็กหญิงณัฐฑิดา  เดสี", "เหลือง"], ["08621", "เด็กหญิงณัฐภัทรา เวทะเรียะ", "เขียว"], ["08622", "เด็กหญิงปรียาดา  บุญอุดม", "แดง"], ["08623", "เด็กหญิงปวริศา วงศ์พุทธะ", "น้ำเงิน"], ["08624", "เด็กหญิงปัญญาพร วงศ์ศาเลิศ", "เหลือง"], ["08625", "เด็กหญิงปานฟ้า  ภูมิลำเนา", "เขียว"], ["08626", "เด็กหญิงปิยดา ระนะสวาย", "แดง"], ["08627", "เด็กหญิงพุทธิดา ทัพผา", "น้ำเงิน"], ["08628", "เด็กหญิงภัทรภร  พาพะหม", "เหลือง"], ["08629", "เด็กหญิงมินตะยา ศรีวรชัย", "เขียว"], ["08630", "เด็กหญิงวรณัน  กองกุล", "แดง"], ["08631", "เด็กหญิงวรัญญา  ต้นพันธ์", "น้ำเงิน"], ["08632", "เด็กหญิงวราภรณ์  ตันหลง", "เหลือง"], ["08634", "เด็กหญิงวิมลรัตน์ ลายรินทร์", "แดง"], ["08635", "เด็กหญิงวิมลสิริ  มณีสังข์", "น้ำเงิน"], ["08636", "เด็กหญิงสุพรรษา บุตรโท", "เหลือง"]], "22": [["08637", "เด็กชายกฤษฎา  เมอมะนา", "เขียว"], ["08638", "เด็กชายจิรวัฒน์  พราหมโชติ", "แดง"], ["08639", "เด็กชายจิรวัฒน์ ศรีสุระ", "แดง"], ["08641", "เด็กชายเดวิด สาริก", "เหลือง"], ["08642", "เด็กชายทนงศักดิ์ แก้ววิชัย", "เหลือง"], ["08645", "เด็กชายธนากร  เมฆสุกใส", "น้ำเงิน"], ["08647", "เด็กชายนพรัตน์  ผิวบาง", "เขียว"], ["08648", "เด็กชายพีรวิชญ์ นำระนะ", "แดง"], ["08649", "เด็กชายภวัต พงเกษม", "น้ำเงิน"], ["08650", "เด็กชายภัทรกริช  ร่วมธรรม", "เหลือง"], ["08651", "เด็กชายภานุวัฒน์  เลาไธสง", "เขียว"], ["08652", "เด็กชายวรวุฒิ กะวันทา", "แดง"], ["08653", "เด็กชายวิชาชาญ  ศรีรักษา", "น้ำเงิน"], ["08654", "เด็กชายศิวกร ศรีอักษร", "เหลือง"], ["08656", "เด็กชายอนุวัฒน์  ตรงดี", "แดง"], ["08432", "เด็กหญิงวลัยลักษณ์  เดียงกุล", "น้ำเงิน"], ["08657", "เด็กหญิงกมลชนก พงวัน", "น้ำเงิน"], ["08659", "เด็กหญิงกัญญาภัทร มะเซ็ง", "เขียว"], ["08660", "เด็กหญิงกัญฤดี สุขเจริญ", "แดง"], ["08661", "เด็กหญิงกานต์มณี เวทะเรียะ", "น้ำเงิน"], ["08662", "เด็กหญิงกุลจิรา  การะวงค์", "เหลือง"], ["08663", "เด็กหญิงจิตราภา ติละบาล", "เขียว"], ["08664", "เด็กหญิงณัฐกานต์  จันทร์ลอย", "แดง"], ["08666", "เด็กหญิงนันธิดา กล้าใจ", "เหลือง"], ["08667", "เด็กหญิงปิยพร สระแก้ว", "เขียว"], ["08669", "เด็กหญิงพิตตินันท์  มณีสังข์", "น้ำเงิน"], ["08670", "เด็กหญิงวชิรญาณ์  บุตรวงศ์", "เหลือง"], ["08671", "เด็กหญิงวรรธนภร ผกาหอม", "เขียว"], ["08672", "เด็กหญิงวิไลวรรณ ไพรบึง", "แดง"], ["08673", "เด็กหญิงศศิภา เมียดตะแก", "น้ำเงิน"], ["08674", "เด็กหญิงอภิชญา ปะติ", "เหลือง"], ["08675", "เด็กหญิงอมรรัตน์ เลกะสันต์", "เขียว"], ["08843", "เด็กหญิงสิรินภา  ศรีสุข", "เขียว"], ["09061", "เด็กชายพีรภัสน์ โสภาพรม", "แดง"]], "23": [["08440", "เด็กชายตันติกร  นาครินทร์", "เขียว"], ["08676", "เด็กชายกฤษณพงษ์ เทศบุตร", "แดง"], ["08677", "เด็กชายเกรียงศักดิ์  มีราคา", "แดง"], ["08678", "เด็กชายณัฐพงษ์ สระแก้ว", "เขียว"], ["08680", "เด็กชายณัฐยศ นำระนะ", "เขียว"], ["08681", "เด็กชายเทพพิทักษ์  เวระนะ", "น้ำเงิน"], ["08682", "เด็กชายธันยวัฒน์ ระตะโม", "แดง"], ["08683", "เด็กชายธีรเดช บัวศรี", "น้ำเงิน"], ["08684", "เด็กชายธีระเดช หวันเสนา", "เหลือง"], ["08685", "เด็กชายนิติกร รักคำมูล", "เขียว"], ["08686", "เด็กชายประกายกาญจน์ นพเทา", "แดง"], ["08687", "เด็กชายปิยะวิศว์  ส่งศรี", "น้ำเงิน"], ["08689", "เด็กชายภูบดินทร์  ปริโยทัย", "เขียว"], ["08690", "เด็กชายรัชพัทร์ นามลือชัย", "แดง"], ["08691", "เด็กชายวรัญญู  เมอมะนา", "น้ำเงิน"], ["08692", "เด็กชายวัชรพรรณ กอมพะนม", "เหลือง"], ["08694", "เด็กชายอธิวัฒน์ ติจะนา", "แดง"], ["08695", "เด็กชายอานนท์ บุญรวม", "น้ำเงิน"], ["08696", "เด็กหญิงแพรวณภา หาญเสมอ", "เหลือง"], ["08697", "เด็กหญิงกัญญาพร บุญลาม", "เขียว"], ["08698", "เด็กหญิงขวัญฤทัย สุเพ็ญ", "แดง"], ["08700", "เด็กหญิงชลดา พรหมกลาง", "เหลือง"], ["08701", "เด็กหญิงชลธิชา ทิพยาน", "เขียว"], ["08702", "เด็กหญิงชลธิดา  จันทะดี", "แดง"], ["08704", "เด็กหญิงทิพประภา  นารี", "เหลือง"], ["08705", "เด็กหญิงน้ำค้าง เบ็ญจพรรณ์", "เขียว"], ["08706", "เด็กหญิงพิชญ์สิณี  ศรีริคำ", "แดง"], ["08707", "เด็กหญิงฟ้าสร้าง สายทอง", "น้ำเงิน"], ["08708", "เด็กหญิงรัชนกร  ศรีเมือง", "เหลือง"], ["08709", "เด็กหญิงวิชญาดา  ศรีสม", "เขียว"], ["08710", "เด็กหญิงศศิภา เมอมะนา", "แดง"], ["08712", "เด็กหญิงสุวิชาดา   ไซยมาตย์", "เหลือง"], ["08713", "เด็กหญิงอภิญญา  ไชยรัตน์", "เขียว"], ["08714", "เด็กหญิงอรอุมา  แสงรุ่ง", "แดง"], ["09055", "เด็กหญิงพัชรินทร์ ชุมต้น", "เหลือง"]], "24": [["08368", "เด็กชายพิชยภูมิ เลือกนารี", "น้ำเงิน"], ["08715", "เด็กชายจิรายุ  นัยคูณ", "เหลือง"], ["08716", "เด็กชายชญานนท์ พิมพ์ศรีโคตร", "เขียว"], ["08717", "เด็กชายณรงค์ฤทธิ์ แสวงแก้ว", "แดง"], ["08718", "เด็กชายณัฐภัทร ขาวสอาด", "น้ำเงิน"], ["08719", "เด็กชายทนุธรรม  ศรีสุข", "เหลือง"], ["08720", "เด็กชายธนพร แก้วพระปราบ", "เขียว"], ["08721", "เด็กชายธีรภัทร ดันนอก", "แดง"], ["08722", "เด็กชายธีรศักดิ์ ม่วงศรี", "น้ำเงิน"], ["08723", "เด็กชายธีระภัทร  พรหมประดิษฐ์", "เหลือง"], ["08724", "เด็กชายนันทกร สุขชัย", "เขียว"], ["08725", "เด็กชายพฤษภา  พรำนัก", "แดง"], ["08726", "เด็กชายพิรภพ คุ้มพล", "น้ำเงิน"], ["08727", "เด็กชายภัคพงษ์ อ้ายใส่", "เหลือง"], ["08728", "เด็กชายภูริพรรศ ใยทอน", "เขียว"], ["08729", "เด็กชายรัตนพล บุญคูณ", "แดง"], ["08730", "เด็กชายราชวัตร เจียระเนีย", "น้ำเงิน"], ["08731", "เด็กชายวีรชน  พรมคำน้อย", "เหลือง"], ["08732", "เด็กชายสิรภัทร สารบาล", "เหลือง"], ["08733", "เด็กชายเหนือเมฆ สายทอง", "เขียว"], ["08734", "เด็กหญิงกนกกาญจน์ ต้องเนตร", "เขียว"], ["08735", "เด็กหญิงจันทร์จิรา ธาตุทอง", "แดง"], ["08736", "เด็กหญิงชฎารัตน์ หอมจิต", "น้ำเงิน"], ["08737", "เด็กหญิงณัฏฐินี  เบ็ญจะพันธ์", "เหลือง"], ["08738", "เด็กหญิงธันยพร มะลิหอม", "เขียว"], ["08739", "เด็กหญิงประวีณา  สมสุข", "แดง"], ["08740", "เด็กหญิงปาลิตา  ศิริโภคา", "น้ำเงิน"], ["08741", "เด็กหญิงพรพิมล  เบ็ญทา", "เหลือง"], ["08742", "เด็กหญิงพันธิภา นำระนะ", "เขียว"], ["08743", "เด็กหญิงพิชญาภา พิลามาต", "แดง"], ["08744", "เด็กหญิงพิณภัทร อินธิมาศ", "น้ำเงิน"], ["08747", "เด็กหญิงมีนา  ติจะนา", "แดง"], ["08748", "เด็กหญิงวรวรรณกานต์  ศรีนอคำ", "น้ำเงิน"], ["08749", "เด็กหญิงวิมลมณี วงศ์ดา", "เหลือง"], ["08750", "เด็กหญิงศิริวิภาภรณ์  หาคำบุตร", "เขียว"], ["08751", "เด็กหญิงสุภาพร  ฤทธิญา", "แดง"], ["08752", "เด็กหญิงอัมภิกา วิลาวัลย์", "น้ำเงิน"]], "25": [["08753", "เด็กชายกฤษณะ  หะโท", "น้ำเงิน"], ["08754", "เด็กชายกีรติ นิลกิจ", "เหลือง"], ["08755", "เด็กชายคฑาเพชร วิลาวัลย์", "เขียว"], ["08756", "เด็กชายจารุวัชร สุนันท์", "แดง"], ["08757", "เด็กชายจิรพัฒน์ คำจันทร์", "น้ำเงิน"], ["08758", "เด็กชายชัยวัฒน์  ไพรบึง", "เหลือง"], ["08759", "เด็กชายธีรภัทร  ปัญญาวัน", "แดง"], ["08760", "เด็กชายบารมี อุดมสุข", "น้ำเงิน"], ["08761", "เด็กชายปัณณวิชญ์  ธรรมชาติ", "เหลือง"], ["08762", "เด็กชายพงษ์วรินทร์ เพียรทอง", "เขียว"], ["08763", "เด็กชายพีรพัฒน์  คำศรี", "แดง"], ["08764", "เด็กชายวีระศักดิ์  มูลดวง", "น้ำเงิน"], ["08765", "เด็กชายสิทธิชัย  กำแพงจีน", "เหลือง"], ["08430", "เด็กหญิงรัชญามล  โคตรสาลี", "แดง"], ["08766", "เด็กหญิงกรรณตะนา ทีทา", "แดง"], ["08767", "เด็กหญิงกวินตรา แก้วสง่า", "น้ำเงิน"], ["08769", "เด็กหญิงชฎาภรณ์  พรมพิลา", "เหลือง"], ["08772", "เด็กหญิงทรงพร ราวินิจ", "เขียว"], ["08773", "เด็กหญิงเบญญาภา  พามาเนตร", "เขียว"], ["08774", "เด็กหญิงปนัดดา สิงห์โต", "แดง"], ["08775", "เด็กหญิงประภาศิริ คุณสม", "น้ำเงิน"], ["08776", "เด็กหญิงปิยะดา  พรมโสภา", "เหลือง"], ["08778", "เด็กหญิงพลอยมณี ชิณวงษ์", "เขียว"], ["08779", "เด็กหญิงพิมพ์มาดา บุญศรี", "แดง"], ["08780", "เด็กหญิงมะลิษา รัตนทิพย์", "น้ำเงิน"], ["08781", "เด็กหญิงรุ่งดาริน คำสุข", "เหลือง"], ["08782", "เด็กหญิงวรรวิสา เนียมนวล", "เขียว"], ["08784", "เด็กหญิงวาศิละ พรมลี", "แดง"], ["08785", "เด็กหญิงศิรินญา คำศรี", "น้ำเงิน"], ["08786", "เด็กหญิงสรัญญา กะวันทา", "เหลือง"], ["08787", "เด็กหญิงสุภาพร  แก้วพระปราบ", "เขียว"], ["08788", "เด็กหญิงหทัยภัทร  พวงพันธ์", "แดง"], ["08789", "เด็กหญิงอมรรัตน์  แก้วพระปราบ", "แดง"], ["08790", "เด็กหญิงอรพรรณ อบอุ่น", "น้ำเงิน"], ["08791", "เด็กหญิงอริสรา ภาระสันต์", "เหลือง"], ["09054", "เด็กหญิงจิรัฏฐ์ธิดา สระชัย", "น้ำเงิน"], ["09056", "เด็กหญิงพิมพ์ชนก ภุดาพันธ์", "เขียว"]], "31": [["08321", "เด็กชายปภินวิช  สมสนิท", "แดง"], ["08322", "เด็กชายทนุธรรม  อดกลั้น", "เขียว"], ["08323", "เด็กชายเอกชัย  สะดา", "น้ำเงิน"], ["08324", "เด็กชายดีเลิศ  พุทธิชนม์", "เหลือง"], ["08325", "เด็กชายปวฤทธิ์  สะดา", "แดง"], ["08326", "เด็กชายธเนศ  โลเตียะนันต์", "เขียว"], ["08327", "เด็กชายเมธัส  นำระนะ", "น้ำเงิน"], ["08328", "เด็กชายณัฏฐวัฒน์ อินธิมาศ", "เหลือง"], ["08329", "เด็กชายวีรพล  แสนเมือง", "แดง"], ["08330", "เด็กชายณัฐพล  สาริก", "เขียว"], ["08331", "เด็กหญิงเกตน์นิภา  ตรกสังข์", "น้ำเงิน"], ["08332", "เด็กหญิงเกวลิน  จรัสแสง", "เหลือง"], ["08333", "เด็กหญิงโศรดา  โสดาดวง", "แดง"], ["08334", "เด็กหญิงกชกร  เพ็งขุนทด", "เขียว"], ["08335", "เด็กหญิงกรรณิการ์  กุลบุญญา", "น้ำเงิน"], ["08336", "เด็กหญิงกัญญารัตน์  โตสิริบัณฑิต", "เหลือง"], ["08337", "เด็กหญิงกิตติพิชญา  จันทิมา", "แดง"], ["08338", "เด็กหญิงกุลปรียา  นาคีรักษ์", "เขียว"], ["08339", "เด็กหญิงจิตรานุช  เดิมปินุ", "น้ำเงิน"], ["08340", "เด็กหญิงจินตพร  ดวงเพ็ง", "เหลือง"], ["08341", "เด็กหญิงจุฑามาศ  พุทธิชน", "แดง"], ["08342", "เด็กหญิงชาลิษา  ธะนูเจีย", "เขียว"], ["08343", "เด็กหญิงณปภัช แสนขัน", "น้ำเงิน"], ["08344", "เด็กหญิงณัฐชา  บุญมานัด", "เหลือง"], ["08345", "เด็กหญิงณัฐญา  สุโภภาค", "แดง"], ["08346", "เด็กหญิงณัฐณิชา  หัสดง", "เขียว"], ["08347", "เด็กหญิงธมลวรรณ  หอมสมบัติ", "น้ำเงิน"], ["08348", "เด็กหญิงธิดาพร  ทองบุตร", "เหลือง"], ["08349", "เด็กหญิงนันทิตา  ตุมายา", "แดง"], ["08350", "เด็กหญิงบุษยา  ทากะเมียด", "เขียว"], ["08351", "เด็กหญิงปพิชญา ติ่งแสง", "น้ำเงิน"], ["08352", "เด็กหญิงพรทิพย์  วารินทร์", "เหลือง"], ["08353", "เด็กหญิงรวิพร  บุญเชอ", "แดง"], ["08354", "เด็กหญิงวิชญาพร  ไชยเทพ", "เขียว"], ["08355", "เด็กหญิงวินิดา  สิงโต", "น้ำเงิน"], ["08356", "เด็กหญิงสุชานันท์  บังศรี", "เหลือง"], ["08357", "เด็กหญิงอรินญา อุทัย", "แดง"], ["08358", "เด็กหญิงอริสา  ละสระน้อย", "เขียว"], ["08359", "เด็กหญิงอารีรัตน์ พลโยธา", "น้ำเงิน"], ["08360", "เด็กหญิงอุไรวรรณ การะเกษ", "เหลือง"]], "32": [["08361", "เด็กชายจันทรกานต์ หมายชนะ", "แดง"], ["08362", "เด็กชายณัฐวุฒิ  พึ่งบารมี", "เขียว"], ["08363", "เด็กชายตรีภพ  อินธิราช", "น้ำเงิน"], ["08366", "เด็กชายประสมทรง  กะวันทา", "เขียว"], ["08367", "เด็กชายพรเทพ  สะดอนรัตน์", "น้ำเงิน"], ["08369", "เด็กชายภูริพัฒน์  เพ็ชรสูงเนิน", "แดง"], ["08370", "เด็กชายภูวนัฎฐ์  นำระนะ", "เขียว"], ["08371", "เด็กชายวิรัติชัย  ปุกคาม", "น้ำเงิน"], ["08372", "เด็กชายศรัณย์ภัทร  แหล้ป้อง", "แดง"], ["08373", "เด็กชายศักดิ์ศิธร  ไชยเทพ", "เขียว"], ["08375", "เด็กชายสุรทิน  ทองรส", "เหลือง"], ["08377", "เด็กหญิงกัญญพัชร  พรมมาสุข", "เขียว"], ["08378", "เด็กหญิงกานดา  เจริญทัศน์", "น้ำเงิน"], ["08379", "เด็กหญิงกานต์พิชชา  ตรกสังข์", "เหลือง"], ["08380", "เด็กหญิงชวัลนุช  ชัยศิริมงคล", "แดง"], ["08381", "เด็กหญิงณัฐิดา  แคธนู", "เขียว"], ["08382", "เด็กหญิงทิพปภา  เติมโภค", "น้ำเงิน"], ["08383", "เด็กหญิงธนพร  เตชะ", "เขียว"], ["08384", "เด็กหญิงบุณยาพร  แก้วศรีเคน", "เหลือง"], ["08385", "เด็กหญิงปภัสสร  ตีเงิน", "แดง"], ["08386", "เด็กหญิงประกายแก้ว แดนชัยภูมิ", "เขียว"], ["08387", "เด็กหญิงพรภิมา  กะวันทา", "น้ำเงิน"], ["08388", "เด็กหญิงพรรณภัสสร  นำระนะ", "เหลือง"], ["08389", "เด็กหญิงพัชรา  บุตรดาพงษ์", "แดง"], ["08390", "เด็กหญิงรัตนาพร ศรีมงคล", "เขียว"], ["08391", "เด็กหญิงรัตนาภรณ์  จันทารมณ์", "น้ำเงิน"], ["08392", "เด็กหญิงลลิตา โสภากุ", "เหลือง"], ["08393", "เด็กหญิงวุฒิพร  บุญมาเรือง", "เหลือง"], ["08394", "เด็กหญิงวันวิวาห์ ภูมิลำเนา", "แดง"], ["08395", "เด็กหญิงศิริสา  เจียตินะ", "เขียว"], ["08396", "เด็กหญิงสุนิสา บุญโปร่ง", "น้ำเงิน"], ["08397", "เด็กหญิงสุภาดา  ว่องไว", "น้ำเงิน"], ["08398", "เด็กหญิงอรัญญา  สิทธิเสนา", "เหลือง"], ["08399", "เด็กหญิงอาริญา  สมจิตร", "แดง"]], "33": [["08056", "เด็กชายธนภัทร  ชารีจิต", "เขียว"], ["08133", "เด็กชายธนพล  โสระเม็ก", "แดง"], ["08400", "เด็กชายไกรวิชญ์  อาระมล", "น้ำเงิน"], ["08401", "เด็กชายไชยวัฒน์  กุคำใส", "เหลือง"], ["08402", "เด็กชายกอบไกร สืบสา", "แดง"], ["08403", "เด็กชายชิราวุธ  วงศ์ษาบุตร", "เขียว"], ["08404", "เด็กชายณภัทร  พันสะยา", "น้ำเงิน"], ["08405", "เด็กชายณัฐวุฒิ  ชิณวงษ์", "เหลือง"], ["08406", "เด็กชายธนัทท์ชนม์  หงษ์ทอง", "แดง"], ["08407", "เด็กชายนิติพงษ์  ผิวอ่อน", "เขียว"], ["08408", "เด็กชายพีระพัฒน์  แซ่ลิ้ม", "น้ำเงิน"], ["08409", "เด็กชายวีรวัตร  จันทร์หา", "เหลือง"], ["08410", "เด็กชายศุภโชค  ชารีจิต", "แดง"], ["08411", "เด็กชายศุภณัฐ  สมภาวะ", "เขียว"], ["08412", "เด็กชายสุเมธ  อาจหาญ", "น้ำเงิน"], ["08413", "เด็กชายอัศม์เดช  กัลยาณีย์", "เหลือง"], ["08414", "เด็กชายอิทธิกร  ระทะมาตย์", "แดง"], ["08126", "เด็กหญิงอามมี่ วีระสร", "แดง"], ["08415", "เด็กหญิงกานต์ธิดา  ตรกสังข์", "เขียว"], ["08418", "เด็กหญิงจันทกานต์  แสงคราม", "แดง"], ["08419", "เด็กหญิงจิณณ์ภัคธนา  คันทา", "เขียว"], ["08420", "เด็กหญิงชญานันท์  เสนคราม", "น้ำเงิน"], ["08421", "เด็กหญิงชนิดาภา  แสนศรี", "เหลือง"], ["08422", "เด็กหญิงญานิศา  ดวงศรี", "แดง"], ["08423", "เด็กหญิงญาริดา  ไกรศรี", "เขียว"], ["08424", "เด็กหญิงดาวิกา  บุญบุตร", "น้ำเงิน"], ["08425", "เด็กหญิงพิมพ์สฬาญ ศรีริคำ", "เหลือง"], ["08427", "เด็กหญิงมนัญชญา  เนตรยัง", "เขียว"], ["08428", "เด็กหญิงยิ่งลักษณ์  เมืองกลาง", "น้ำเงิน"], ["08429", "เด็กหญิงรังสิมา  ประทุม", "เหลือง"], ["08431", "เด็กหญิงวรนัท  ฤทธิเดช", "เขียว"], ["08433", "เด็กหญิงวิลัยวรรณ  จิตรจันทร์", "เหลือง"], ["08434", "เด็กหญิงสุนิษา  แสงแพง", "แดง"], ["08435", "เด็กหญิงอัญญารินทร์  คำสุข", "เขียว"], ["08585", "เด็กชายธีรภัทร  สาระพงษ์", "แดง"], ["08594", "เด็กหญิงกฤตพร  ใจทรง", "แดง"]], "34": [["08067", "เด็กชายสัณณุกร ติมัติ", "เขียว"], ["08141", "เด็กชายภูสิงห์ รายรินทร์", "น้ำเงิน"], ["08436", "เด็กชายกฤษฎา  โยธาจันท์", "น้ำเงิน"], ["08437", "เด็กชายชยณัฐ  คำทะนา", "น้ำเงิน"], ["08438", "เด็กชายชลาธิป  ทรายทอง", "น้ำเงิน"], ["08439", "เด็กชายณัฐวุฒิ  จันคะนา", "เหลือง"], ["08442", "เด็กชายธวัชชัย  อังคณา", "แดง"], ["08443", "เด็กชายนัทธพงษ์  ปิรัง", "เหลือง"], ["08444", "เด็กชายภูวิศ  แคนังเรียะ", "น้ำเงิน"], ["08446", "เด็กชายวรโชติ  ทองประดิษฐ", "แดง"], ["08447", "เด็กชายศรัญูย์ แสงกล้า", "เขียว"], ["08448", "เด็กชายสนัน  สุวรรณเสาร์", "เขียว"], ["08449", "เด็กชายสิงหา มีพันธุ์", "แดง"], ["08124", "เด็กหญิงสุภาพร กล้าหาญ", "เขียว"], ["08450", "เด็กหญิงเบญญทิพย์  ไพรบึง", "น้ำเงิน"], ["08451", "เด็กหญิงแพรวา  กาหลง", "เขียว"], ["08452", "เด็กหญิงกมลศรี  คันทา", "น้ำเงิน"], ["08453", "เด็กหญิงกัลยาณี  ทองปัญญา", "เขียว"], ["08454", "เด็กหญิงจันทิมา  บุดดาลี", "เหลือง"], ["08455", "เด็กหญิงฐิติกร ทองโท", "แดง"], ["08456", "เด็กหญิงธัญชนก โพจิกจับ", "เหลือง"], ["08457", "เด็กหญิงบัณฑิตา  ขมิ้นแก้ว", "แดง"], ["08458", "เด็กหญิงปาลิตา จันกระจ่าง", "แดง"], ["08460", "เด็กหญิงปุษยา อำคาสาย", "เหลือง"], ["08461", "เด็กหญิงพาขวัญ  เกิดแย้ม", "แดง"], ["08462", "เด็กหญิงพิชญา  ดวงจันทร์", "น้ำเงิน"], ["08463", "เด็กหญิงมนตรา เมียดธิมาต", "แดง"], ["08464", "เด็กหญิงสัณห์สินี พันธ์ผา", "เหลือง"], ["08465", "เด็กหญิงสิริกัญญา  ศรีสุข", "น้ำเงิน"], ["08466", "เด็กหญิงสุพิชญา  ปัทมะ", "เหลือง"], ["08467", "เด็กหญิงอภิญญา เครือแก้ว", "เขียว"], ["08468", "เด็กหญิงอมราพร  บังเอิญ", "เขียว"], ["08469", "เด็กหญิงอาทิตติญา  ระนะสวาย", "แดง"], ["08470", "เด็กหญิงอุบลวรรณ  โสวรรณา", "เขียว"], ["08591", "เด็กชายทวีโชค  คันที", "เขียว"]], "35": [["08103", "เด็กชายสิทธิกร สายสา", "น้ำเงิน"], ["08471", "เด็กชายเจนณรงค์  จิตโภคา", "น้ำเงิน"], ["08472", "เด็กชายชนินทร์  ศรีสุวรรณ", "แดง"], ["08473", "เด็กชายชิษณุพงศ์  กล้าใจ", "เขียว"], ["08474", "เด็กชายณัชพล  สานา", "น้ำเงิน"], ["08475", "เด็กชายธนากร  ตวนบุตร", "เหลือง"], ["08476", "เด็กชายธีรวัฒน์  ทองเขมา", "แดง"], ["08477", "เด็กชายปัญจพล  โสนาง", "เขียว"], ["08478", "เด็กชายภูวนัย พิมพ์ภู", "น้ำเงิน"], ["08479", "เด็กชายภูวรินทร์  รัชวงค์", "เหลือง"], ["08480", "เด็กชายศรายุทธ  สาลีพวง", "แดง"], ["08481", "เด็กชายสมัชญ์  ศรศรี", "เขียว"], ["08482", "เด็กชายอนุสรณ์  วะภักดิ์เพชร", "น้ำเงิน"], ["08483", "เด็กชายอมรศักดิ์  คำประเสริฐ", "เหลือง"], ["08484", "เด็กชายอัครดนย์  ภาดาพันธ์", "แดง"], ["08086", "เด็กหญิงสุพัตรา จันทาทิพย์", "เขียว"], ["08125", "เด็กหญิงสุวนันท์ จันทาทิพย์", "เหลือง"], ["08485", "เด็กหญิงกรวรรณ  รจนัย", "น้ำเงิน"], ["08486", "เด็กหญิงเอยาวดี  ไพพะนา", "เขียว"], ["08487", "เด็กหญิงจิราภรณ์  พุทธิชนม์", "เหลือง"], ["08488", "เด็กหญิงณัฐมน  ชอบกล้า", "แดง"], ["08489", "เด็กหญิงดรินทร์  สายทอง", "เขียว"], ["08490", "เด็กหญิงทิพยาภรณ์  ยาประกัน", "น้ำเงิน"], ["08491", "เด็กหญิงนนท์ปรียา  ปิงทิ", "เหลือง"], ["08492", "เด็กหญิงนาฏญาภรณ์  ระเมิ๊ด", "แดง"], ["08493", "เด็กหญิงนาถชญา  นามศรีหาร", "เขียว"], ["08494", "เด็กหญิงบัณฐิตา  ชนะคำ", "น้ำเงิน"], ["08495", "เด็กหญิงปนัดดา  เสียงใส", "เหลือง"], ["08496", "เด็กหญิงปราชญาภรณ์  จันทรังษี", "แดง"], ["08497", "เด็กหญิงพัชรินทร์  บุญเพชร", "เขียว"], ["08498", "เด็กหญิงภัทรมล  อุตราษฎร์", "น้ำเงิน"], ["08499", "เด็กหญิงรชดา  เมียดสีนา", "เหลือง"], ["08501", "เด็กหญิงวริศา  วิภา", "เขียว"], ["08502", "เด็กหญิงศิรินภา  ทากะเมียด", "น้ำเงิน"], ["08503", "เด็กหญิงสินาภรณ์  นำระนะ", "เหลือง"], ["08504", "เด็กหญิงสิริรัตน์  พงษ์กิ่ง", "แดง"], ["08505", "เด็กหญิงอรทัย  ลือตะนา", "เขียว"], ["08506", "เด็กหญิงเพชรฟ้า บุญมานัน", "เหลือง"], ["08584", "เด็กหญิงนาฏชา  พิลามาต", "แดง"]], "41": [["08061", "นายพีระพงษ์ ตาลโกนกุล", "เขียว"], ["08066", "นายเศรษฐพงศ์ สุขศรีนาค", "เหลือง"], ["08094", "นายธนภัทร มีคำนิล", "แดง"], ["08144", "เด็กชายศิวพล แก้วมุระสิวะ", "น้ำเงิน"], ["08174", "นายกันตภณ ดีสา", "เขียว"], ["08846", "นายธีรเทพ สารสุข", "เหลือง"], ["08847", "นายพนมเดช สร้อยมาศ", "แดง"], ["08024", "นางสาวกรรณิกา นพตะนา", "น้ำเงิน"], ["08025", "นางสาวกัลย์กมล นะรินทร์โท", "เขียว"], ["08026", "นางสาวณัฐณิชา ไชยสินธุ์", "เหลือง"], ["08028", "นางสาวเดือนนภา สุทาคง", "แดง"], ["08029", "นางสาวตรีทิพย์ ศรีพันธ์", "น้ำเงิน"], ["08033", "นางสาวรมิตา โคตรตัสสา", "เขียว"], ["08035", "นางสาวรสกร กรมแสง", "เหลือง"], ["08036", "นางสาวรังรอง หาญกล้า", "แดง"], ["08042", "นางสาวศิริลักษณ์ ดาสา", "น้ำเงิน"], ["08044", "นางสาวศุภกานต์ ศรีชมภู", "เขียว"], ["08046", "นางสาวสรัลชนา แต้มงาม", "เหลือง"], ["08074", "นางสาวธนัชชา สายศิริ", "แดง"], ["08079", "นางสาวมณีรัตน์ ทากะเมียด", "น้ำเงิน"], ["08082", "นางสาวสวรินทร์ คำพูล", "เขียว"], ["08109", "นางสาวดารินทร์ เมียดตะแก", "เหลือง"], ["08150", "นางสาวณัฐธิดา โสสว่าง", "แดง"], ["08154", "นางสาวนิดานุช ลาพุฒ", "น้ำเงิน"], ["08155", "นางสาวประภาวดี ตรกสังข์", "เขียว"], ["08164", "นางสาวสุชัญญา บุญกัณฑ์", "เหลือง"], ["08294", "นางสาวธนัชพร จะโรจร", "แดง"], ["08302", "นางสาวโสรญา มีคำนิล", "น้ำเงิน"], ["08309", "นางสาวนรากรณ์ ธนโพธิ์", "เขียว"], ["08312", "นางสาวพนัชกร วงศ์พลโรม", "เหลือง"], ["08848", "นางสาวณัชธิชา ระอา", "แดง"], ["08849", "นางสาวธนภรณ์ มาสุข", "น้ำเงิน"], ["08850", "นางสาวปภาวรินทร์ พิชัย", "เขียว"], ["08851", "นางสาวปาริตา ทองไชย", "เหลือง"], ["08852", "นางสาวภัททิรา ลุนคำโต", "แดง"]], "42": [["08018", "นายพัชรพล ป้องแก้ว", "น้ำเงิน"], ["08057", "นายธนภัทร พรมพิลา", "เขียว"], ["08063", "นายพีระจิต ระเมิ๊ด", "เหลือง"], ["08097", "นายธีรศักดิ์ พรมสุวรรณ", "แดง"], ["08145", "นายอนันต์ยศ สารีพวง", "เขียว"], ["08853", "นายภานุพล กิจวรธาดา", "เหลือง"], ["08854", "นายจิรายุทธ ประกาศรี", "แดง"], ["09052", "นายสุรศักดิ์ ศรไชย", "แดง"], ["08023", "นางสาวกนกวรรณ แซ่ลิ้ม", "น้ำเงิน"], ["08027", "นางสาวดารากาญจ์ ทรงประโคน", "เขียว"], ["08038", "นางสาววริศรา ระทะมาตย์", "เหลือง"], ["08045", "นางสาวศุภาพิชญ์ ชมชื่น", "แดง"], ["08073", "นางสาวณัฐมล ศรีภูธร", "น้ำเงิน"], ["08080", "นางสาวรวิภา จันทร์ป้อง", "เขียว"], ["08081", "นางสาวศุภิสรา สีมาทอง", "เหลือง"], ["08084", "นางสาวสุดาวรรณ วิมสุข", "แดง"], ["08111", "นางสาวธนัญญา วงษ์วิลา", "น้ำเงิน"], ["08112", "นางสาวนันธิดา พรมสว่าง", "เขียว"], ["08128", "นางสาวอรวรรยา สิริษา", "เหลือง"], ["08148", "นางสาวจันทร์ธิดา ไชยเทพ", "แดง"], ["08152", "นางสาวคริษฐา มะโนชาติ", "น้ำเงิน"], ["08159", "นางสาวพิมพ์ชนก นกแก้ว", "เขียว"], ["08160", "นางสาวภัทราวดี ทองบ่อ", "เหลือง"], ["08167", "นางสาวอนัญญา สะดอนรัตน์", "แดง"], ["08184", "นางสาวจารุวรรณ เพตะเข้", "น้ำเงิน"], ["08190", "นางสาวปวริศา ธะนู", "เขียว"], ["08191", "นางสาวปิ่นมณี นำระนะ", "เหลือง"], ["08196", "นางสาววริศรา โลเตียะนันต์", "แดง"], ["08318", "นางสาวพิมฤดี ทะระวงษา", "น้ำเงิน"], ["08842", "นางสาวสุนิสา มุลดวง", "เขียว"], ["08855", "นางสาววรรณิษา เบ็ญปรัง", "เหลือง"], ["08856", "นางสาวพิมพนิดา สรกเมียก", "แดง"], ["08857", "นางสาวพิชญาภา คันที", "เหลือง"], ["08858", "นางสาวพิชญาภัค ปานเหลา", "เขียว"], ["08859", "นางสาวชัชฎาภรณ์ ใจธรรม", "เหลือง"]], "43": [["08012", "นายอมราตยกุล  บุญโชติ", "น้ำเงิน"], ["08014", "นายนาวิน ตะนะโส", "เขียว"], ["08054", "นายณัฐนันท์ สีมาทอง", "เหลือง"], ["08065", "นายรพีพัฒน์ ทองรส", "แดง"], ["08089", "นายกรทักษ์ เมียดธิมาตย์", "น้ำเงิน"], ["08091", "นายเกียรติศักดิ์ เดชศรี", "เขียว"], ["08181", "นายศักดิ์พิภัทร ปิรัง", "เหลือง"], ["08860", "นายอัมรินทร์ บุญสุข", "แดง"], ["08861", "นายวายุ ชนะชัย", "น้ำเงิน"], ["08862", "นายภูวิศ สอนจิตร์", "เขียว"], ["08863", "นายชนุดม ขาวสะอาด", "เหลือง"], ["09058", "นายนพนัย สุวอ", "น้ำเงิน"], ["08032", "นางสาวพัชราภรณ์ มัคดี", "แดง"], ["08054", "นางสาวสุทธิดา เจียนะเนีย", "น้ำเงิน"], ["08069", "นางสาวกรวรรณ ถาวร", "เขียว"], ["08072", "นางสาวณัฐณิชาณ์ ปัญญาวรรณ์", "เหลือง"], ["08110", "นางสาวธนวดี รัชวงค์", "แดง"], ["08117", "นางสาวพิมพิศา จริงกลางดอน", "น้ำเงิน"], ["08119", "นางสาววิภาดา เมียดสีนา", "เขียว"], ["08147", "นางสาวกัลยรัตน์ พรมศรี", "เหลือง"], ["08149", "นางสาวจุฬาลักษณ์ สุภาพ", "แดง"], ["08153", "นางสาวนันทนา เวทะเรียะ", "น้ำเงิน"], ["08162", "นางสาววรุณนี ผาโท", "เขียว"], ["08165", "นางสาวสุปราณี กองจันทร์", "เหลือง"], ["08187", "นางสาวฐิดาภรณ์ ศรีสุระ", "แดง"], ["08198", "นางสาวสุกัญญา ยอดจักร", "น้ำเงิน"], ["08306", "นางสาวนภัสราวดี บุญอำนวย", "เขียว"], ["08313", "นางสาววนิดา ตะชา", "เหลือง"], ["08864", "นางสาวกมลลักษณ์ ท่วงที", "แดง"], ["08865", "นางสาวกานต์ธิดา ทองปัญญา", "น้ำเงิน"], ["08866", "นางสาวญาณิศา การะวงษ์", "เขียว"], ["08867", "นางสาวทรรศนีย์ อุตราษฎร์", "เหลือง"], ["08868", "นางสาวนราทิพย์ รัตนะ", "แดง"], ["08869", "นางสาวพิชญาพร ตรกสังข์", "น้ำเงิน"], ["08870", "นางสาวสุวรรณา ไชยเทพ", "เขียว"], ["08871", "นางสาวอุไรวรรณ ผลสอน", "เหลือง"]], "44": [["07761", "นายก้องตะวัน ไชยมาตย์", "แดง"], ["07813", "นายสุวโรจน์ นามลี", "น้ำเงิน"], ["08015", "นายปารเมษฐ์ ดีเจริญ", "เขียว"], ["08053", "นายณัฐพล หัสดง", "เหลือง"], ["08059", "นายปัญญาวุธ สาลีพวง", "แดง"], ["08092", "นายจิรายุ สะดา", "น้ำเงิน"], ["08139", "นายปกป้อง คำสุข", "เขียว"], ["08176", "นายพุฒิพงศ์ โมลานิล", "เหลือง"], ["08593", "นายพุฒิพงศ์ พหุนันต์", "แดง"], ["08872", "นายกิติศักดิ์ อิศเสนาะพงศ์", "น้ำเงิน"], ["08873", "นายเกียรติรพี มากดี", "เขียว"], ["08874", "นายจีรวัฒน์ สะลา", "เหลือง"], ["08875", "นายชัยมงคล ทาสา", "แดง"], ["08876", "นายนิชคุณ เครือบุดดา", "น้ำเงิน"], ["08877", "นายประเสริฐ ศรีคำ", "เขียว"], ["08878", "นายปัณณวิชญ์ ทองทิพย์", "เหลือง"], ["08879", "นายพงศธร คำมะกุล", "แดง"], ["08880", "นายพีระพงษ์ เล่าเรือง", "น้ำเงิน"], ["09053", "นายพงษกรณ์ นิลบล", "เขียว"], ["08037", "นางสาววรัญญา ทากะเมียด", "เขียว"], ["08039", "นางสาวศุภัชญา สมสนิท", "เหลือง"], ["08043", "นางสาวศุพัทธนันท์ ทยานสิงห์", "แดง"], ["08048", "นางสาวเอมริกา สารสุข", "น้ำเงิน"], ["08107", "นางสาวชนัชพร แก้วคําปลอด", "เขียว"], ["08157", "นางสาวเปรมฤทัย ไพรบึง", "เหลือง"], ["08189", "นางสาวนันธิดา สังสัมฤทธิ์", "แดง"], ["08192", "นางสาวพิมพิสุทธ์ ทองร้อย", "น้ำเงิน"], ["08310", "นางสาวปัทมาพร สินธุประสิทธิ์", "เขียว"], ["08318", "นางสาวธิราวรรณ นันทะสาร", "เหลือง"], ["08881", "นางสาวกนกรดา หาระไชย", "แดง"], ["08882", "นางสาวปภัสสร ทองกลม", "น้ำเงิน"], ["08883", "นางสาวภัทราพร ทองจันทร์", "เขียว"], ["08885", "นางสาววาสนา บุญส่ง", "แดง"], ["08886", "นางสาวสุกฤตา สายคำภา", "น้ำเงิน"]], "45": [["07888", "นายวโรดม ศรีอนุตร", "เขียว"], ["08012", "นายอมราตยกุล  บุญโชติ", "น้ำเงิน"], ["08016", "นายปุญญพัฒน์ ศรีชมภู", "เหลือง"], ["08019", "นายพัชรวัฒน์ ไผ่เลี้ยง", "น้ำเงิน"], ["08098", "นายปรีชา สายทอง", "แดง"], ["08136", "นายธีรเดช สนตาเถร", "น้ำเงิน"], ["08180", "นายวรเวช บุระกรณ์", "เหลือง"], ["08887", "นายก้องภพ ไผ่เลี้ยง", "น้ำเงิน"], ["08888", "นายณัฐพงศ์ พรมสิน", "แดง"], ["08889", "นายทรงภพ เรียตะนา", "เขียว"], ["08890", "นายธนากร ดอกดวง", "แดง"], ["08891", "นายนนทกร แรกเรียง", "เหลือง"], ["08892", "นายปิยวัช หายโศก", "น้ำเงิน"], ["08893", "นายวุฒิภัทร เพตะสิต", "แดง"], ["08898", "นายจักรกฤษณ์ สารเสนา", "แดง"], ["07905", "นางสาวศศินิภา   เมียดธิมาตย์", "น้ำเงิน"], ["08078", "นางสาวปิยนุช นกแก้ว", "แดง"], ["08311", "นางสาวสุพัชรินทร์ มณีสาย", "เขียว"], ["08845", "นางสาวพรปวีณ์ ธนูไตย", "เหลือง"], ["08894", "นางสาวเมย์ชญา ผลาโชติ", "น้ำเงิน"], ["08895", "นางสาวนิตยา โยธากร", "เขียว"], ["08896", "นางสาวธัญสินี แก้วดี", "เหลือง"], ["08897", "นางสาวพัชรี บุตรสมาน", "น้ำเงิน"], ["08899", "นางสาวภัทราภรณ์ เพชรหงษ์", "เหลือง"]], "51": [["07724", "นายณัฐพล ธุรี", "แดง"], ["07725", "นายทรรศนะ ศรีพันธ์", "น้ำเงิน"], ["07726", "นายทิเบต  ปัญจารักษ์", "เหลือง"], ["07729", "นายปกรณ์เกียรติ ยอดวงษ์กอง", "เขียว"], ["07731", "นายพิรภัทร์  เรืองฤทธิ์", "แดง"], ["07732", "นายภาษิต  พรหมเสนา", "น้ำเงิน"], ["07733", "นายรุจดนัย  สุระทัด", "เหลือง"], ["07735", "นายอธิชาติ  อุณวงค์", "เขียว"], ["07775", "นายวีระ  สัมฤทธิ์", "แดง"], ["07802", "นายธนโชติ  วีระสิทธิ์", "น้ำเงิน"], ["07807", "นายปรวัฒน์  คุณสม", "เหลือง"], ["08509", "นายจุมพล  พรมสูงยาง", "แดง"], ["08792", "นายธนาวัฒน์  ประพาน", "เขียว"], ["07737", "นางสาวกนกพร โพธิ์ทัด", "แดง"], ["07739", "นางสาวกวินตรา  แก้ววงษา", "เขียว"], ["07740", "นางสาวกัญญารัตน์  ศิลาไชย", "เหลือง"], ["07741", "นางสาวกันต์กมล  พิทธภาพ", "เขียว"], ["07742", "นางสาวเกศรินทร์  วรรณคำ", "แดง"], ["07744", "นางสาวชนกนันท์ ตีบอ่อน", "น้ำเงิน"], ["07745", "นางสาวช่อนรินทร์ จิตวงศ์", "เหลือง"], ["07746", "นางสาวธมนวรรณ บุญคง", "เขียว"], ["07747", "นางสาวธัญญรัตน์ ผกาศรี", "เขียว"], ["07748", "นางสาวธัญญาภรณ์ พูลศรี", "แดง"], ["07749", "นางสาวนัชชา  เกษคำ", "น้ำเงิน"], ["07752", "นางสาวมณฑิตา พะวงศ์", "เหลือง"], ["07753", "นางสาวมนัสนันท์  พลเกษ", "เขียว"], ["07756", "นางสาวรัตติกาล สุขเจริญ", "แดง"], ["07757", "นางสาววราภรณ์  สิงโต", "น้ำเงิน"], ["07760", "นางสาวอรวรรยา  นามโท", "แดง"], ["07821", "นางสาวญาณัจฉรา  พลเยี่ยม", "น้ำเงิน"], ["07861", "นางสาวชนิดา  พยาสุก", "เหลือง"], ["07863", "นางสาวเปรมสินี  จรัญจน", "เขียว"], ["07866", "นางสาวพิมพ์นิภา  ประมาพงศ์", "แดง"], ["07871", "นางสาวสิดาพร  โพธิ์เงิน", "น้ำเงิน"], ["07893", "นางสาวกัญญาพัชร  ตุ้มคำ", "เหลือง"], ["08005", "นางสาวปณิดา  ลาวัลย์", "เขียว"], ["08793", "นางสาวกวิสรา  อินธิเดช", "แดง"], ["08795", "นางสาวพิมพ์นภา  ประจญ", "เหลือง"], ["08796", "นางสาวพุธสา  ประมาพงศ์", "เขียว"]], "52": [["07728", "นายธวัชชัย  บุญเพิ่ม", "น้ำเงิน"], ["07734", "นายศุภกร  เกษรจันทร์", "เหลือง"], ["07736", "นายอนุวิท นิกรรัมย์", "เขียว"], ["07803", "นายธนธัส  ธาดาวงษา", "น้ำเงิน"], ["07805", "นายธีรพัฒน์  คำใบ", "แดง"], ["07850", "นายวุฒิชัย  พาเจริญ", "เขียว"], ["07884", "นายนภัทร  จรัญจน", "น้ำเงิน"], ["08798", "นายวุฒินันท์  แพงพรมมา", "น้ำเงิน"], ["07779", "นางสาวกมลพร  ระบกเวีย", "แดง"], ["07783", "นางสาวจันทนิภา  ลือตะนา", "น้ำเงิน"], ["07798", "นางสาวศลิษา  พรมสว่าง", "เหลือง"], ["07818", "นางสาวกมลรัตน์  ตาโส", "เขียว"], ["07823", "นางสาวณัฐธยาน์ กะวันทา", "แดง"], ["07826", "นางสาวธิดารัตน์ นามบุญมี", "น้ำเงิน"], ["07827", "นางสาวธิดารัตน์  พรมลาย", "เหลือง"], ["07830", "นางสาวปณิตา  ดาสา", "เขียว"], ["07858", "นางสาวกุลปรียา  ศรีมาบุตร", "แดง"], ["07860", "นางสาวจุไรรัตน์  วงศ์พรม", "น้ำเงิน"], ["07896", "นางสาวฐิติยา  อินทร์อุ่นโชติ", "เหลือง"], ["07907", "นางสาวศุภิสราพร  ใจเคลือ", "เขียว"], ["07911", "นางสาวอาริยา ปัสสาสิงห์", "เหลือง"], ["07912", "นางสาวอุไรวรรณ  สินสะ", "แดง"], ["08800", "นางสาวกนกพิชญ์  มุ่งงาม", "น้ำเงิน"], ["08801", "นางสาวกรองจิตต์  สุดายงค์", "เหลือง"], ["08802", "นางสาวกัญญรัตน์  พันกิ่งทิพย์", "เขียว"], ["08803", "นางสาวจิราภรณ์  ทอนไสระ", "แดง"], ["08805", "นางสาวบุษกร  นิยม", "น้ำเงิน"], ["08806", "นางสาวพิมฬภัทร  อินธิมาส", "เหลือง"], ["08807", "นางสาวรัตติกาล พุ่มพฤกษ์", "เขียว"], ["08808", "นางสาวรุ่งนภา ศรีบัว", "แดง"], ["08809", "นางสาววันฤดี หงษ์คำ", "น้ำเงิน"], ["08810", "นางสาววิชญาพร  บุญเย็น", "เหลือง"], ["08812", "นางสาวสุธิมา  ติ่งแสง", "เขียว"], ["08813", "นางสาวสุภัสศร เบ็ญทา", "แดง"], ["08841", "นางสาวรดามณี  แหยมนุช", "เขียว"]], "53": [["07418", "นายชนะชัย  ละสระน้อย", "น้ำเงิน"], ["07727", "นายธนวัฒน์  คูณศิลา", "เขียว"], ["07730", "นายพิชิตชัย สุฉายา", "น้ำเงิน"], ["07771", "นายปานุวัฒน์ เวทะเรียะ", "เหลือง"], ["07773", "นายภูวดล จิตต์เจริญ", "เหลือง"], ["07838", "นายกฤษณะพงศ์ คำสี", "เขียว"], ["07842", "นายจิรวัฒน์   สายทอง", "เหลือง"], ["07843", "นายฉันทวัฒน์  พวงจำปา", "เขียว"], ["07877", "นายโชคมงคล คำน้อย", "เหลือง"], ["08010", "นายญาณภัทร  บุญทวี", "น้ำเงิน"], ["08316", "นายณัฐพงศ์  แซ่หลี", "แดง"], ["08582", "นายจิรายุ  ศรีคุณ", "เหลือง"], ["08814", "นายกฤษณพงษ์  โคตรธานี", "เขียว"], ["08815", "นายนัทธพงศ์  อาจวงค์", "แดง"], ["08816", "นายศักดิ์ดา  ไชยวุฒิ", "น้ำเงิน"], ["08817", "นายหยกเพชร  ปรนปรือ", "เหลือง"], ["08839", "นายชัชพงศ์ พรมมาโฮม", "น้ำเงิน"], ["08840", "นายอภิสิทธิ์ กติยะกาล", "น้ำเงิน"], ["07755", "นางสาวรมิตา  กรมแสง", "เขียว"], ["07787", "นางสาวณิชดาภา คำเลิศ", "น้ำเงิน"], ["07791", "นางสาวปณิตา  ขุนโทนิล", "แดง"], ["07794", "นางสาวพัณณิตา  ชาติเชื้อ", "น้ำเงิน"], ["07796", "นางสาวภัณฑิลา เจียระเนีย", "เหลือง"], ["07822", "นางสาวณภัสสอน  สุขประสพ", "น้ำเงิน"], ["07828", "นางสาวนิตชดา อาสายุทธ์", "แดง"], ["07836", "นางสาววรณัน  ต้องเนตร", "แดง"], ["07867", "นางสาวภัคจิรา คำมงคล", "น้ำเงิน"], ["07870", "นางสาววัชราภรณ์ ปัดถาวะโร", "เขียว"], ["07897", "นางสาวพัชรี ลายรินทร์", "เหลือง"], ["07903", "นางสาววรัญญา จอมโคตร", "แดง"], ["07909", "นางสาวสุภัคธิดา แก้วชุ่ม", "น้ำเงิน"], ["08000", "นางสาววิชญาดา  เหลาสะอาด", "เขียว"], ["08130", "นางสาวเกษนภา  ชาลี", "น้ำเงิน"], ["08818", "นางสาวเกศมณี  แช่มแก้ว", "เขียว"], ["08819", "นางสาวจิราภัค  นามบ้านค้อ", "แดง"], ["07822", "นางสาวณภัสสอน  สุขประสพ", "น้ำเงิน"], ["08821", "นางสาวนภาพร  ศิลาโชติ", "เหลือง"], ["08822", "นางสาวนันทกาญ กิ่งแก้ว", "เขียว"], ["08823", "นางสาวนิภาพร ระยับศรี", "แดง"], ["08824", "นางสาวพิมผกา อินทร์สมบูรณ์", "น้ำเงิน"], ["08826", "นางสาวรัชฎาภรณ์ วงพรม", "เหลือง"], ["08828", "นางสาวสุภาพร  ตะโลกสังข์", "แดง"], ["08829", "นางสาวสุภิณญา  สุฤทธิ์", "น้ำเงิน"]], "54": [["08830", "นายฐิติวุฒิ วิลาศรี", "เขียว"], ["07754", "นางสาวเมธาพร  ระนะสวาย", "แดง"], ["08583", "นางสาวอัมพร  ยุทธนา", "เหลือง"], ["08797", "นางสาวสุกานดา  อธิพงษ์", "แดง"], ["08831", "นางสาวกาญจณา วิรุณพันธ์", "เขียว"], ["08832", "นางสาวปวีณา  ศรีดาพันธ์", "แดง"], ["08833", "นางสาวพรธิดา  บุญรักษา", "น้ำเงิน"], ["08834", "นางสาวพรรวษา  ป้องแว่น", "เหลือง"], ["08835", "นางสาวพลอยแก้ว  เมอมะนา", "เขียว"], ["08836", "นางสาวไพลิน คูณสาร", "แดง"], ["08837", "นางสาววรรณิภา มูลา", "น้ำเงิน"], ["08838", "นางสาวสุภัทรา แสงขาว", "เหลือง"]], "61": [["07415", "นายกิตติธัช ศรีอนุช", "เขียว"], ["07419", "นายชนัทชนัน  ธะนูเจีย", "เหลือง"], ["07420", "นายชลธาร  ศรีชื่น", "น้ำเงิน"], ["07422", "นายพงศพัฒน์  ธาตุทอง", "เขียว"], ["07423", "นายพันพิชิต  เทศบุตร", "แดง"], ["07424", "นายพิรุฬห์รัตน์  พิชัย", "เหลือง"], ["07452", "นายกิตติพงศ์  ดวงอินทร์", "น้ำเงิน"], ["07499", "นายสันติภาพ พรมเคน", "เขียว"], ["07522", "นายจักรภัทร ยงค์ประเดิม", "เหลือง"], ["07524", "นายทรงพล  จันคะนา", "แดง"], ["07432", "นางสาวฉัตรตราพร นาลีคำ", "เขียว"], ["07440", "นางสาวปลิตา  เมอมะนา", "เหลือง"], ["07441", "นางสาวเพชรชมพู  ท่ากัว", "น้ำเงิน"], ["07442", "นางสาวภิยดา  ตอนศรี", "เขียว"], ["07444", "นางสาววราภรณ์  ยืนยง", "แดง"], ["07446", "นางสาวสโรชา  หวนสันเทียะ", "เหลือง"], ["07447", "นางสาวสิริวิภา  ศรีขันธ์", "น้ำเงิน"], ["07448", "นางสาวอรณี  สายทอง", "เขียว"], ["07467", "นางสาวจิดาภา  กะวันทา", "แดง"], ["07468", "นางสาวเฉลิมขวัญ  พันธ์แก่น", "เหลือง"], ["07478", "นางสาววราพร  โลเตียะนันต์", "น้ำเงิน"], ["07502", "นางสาวกวินธิดา  คำศรี", "เขียว"], ["07511", "นางสาวเฟื่องฟ้า  บุดดาลี", "เหลือง"], ["07512", "นางสาวภัควดี  กาญวน", "น้ำเงิน"], ["07536", "นางสาวกนกพร  เจริญทัศน์", "เขียว"], ["07537", "นางสาวขวัญชนก  ปิรัง", "แดง"], ["07544", "นางสาวเพ็ญนภา  ศรีรักษา", "เหลือง"], ["07568", "นางสาวกรรณิการ์  ทีทา", "เขียว"], ["07995", "นางสาวณัฐชญพร  ธรรมมา", "แดง"], ["08003", "นางสาวปรียาพร  วงศ์พรม", "เหลือง"], ["08008", "นางสาวเมธาวีร์  ครองชัย", "น้ำเงิน"], ["08511", "นางสาวณัฐชาวีย์  แก้วสุขโข", "แดง"], ["08512", "นางสาววรรณวิศา เบ็ญพันธุ์", "เหลือง"], ["08513", "นางสาวสาวิตรี บุดแสน", "น้ำเงิน"]], "62": [["07421", "นายพงศกร  สูงสง่า", "แดง"], ["07428", "นายสิทธิชัย  ตุมายา", "เหลือง"], ["07457", "นายนิธิกร คันทา", "น้ำเงิน"], ["07460", "นายพรสุเทพ  พรมตา", "เขียว"], ["07461", "นายยิ่งคุณ  ธาดาวงษา", "แดง"], ["07487", "นายครรชิต  กุลทะโสม", "เหลือง"], ["07493", "นายธีรวัฒน์  สนตาเถร", "เขียว"], ["07495", "นายภราดร พันธ์จำปา", "แดง"], ["07496", "นายวิทวัส จันทร์สิริ", "เหลือง"], ["07520", "นายขุนหลวง  อุทธชาติ", "น้ำเงิน"], ["07523", "นายฐิติศักดิ์  วิลาวัลย์", "เขียว"], ["07529", "นายพชรกร  เมอมะนา", "แดง"], ["07530", "นายพิชญะ เดิมปินุ", "เหลือง"], ["07586", "นายกิตติศักดิ์  ณ ลุนลี", "น้ำเงิน"], ["07710", "นายปกรณ์เกียรติ์  ศรีชื่น", "เขียว"], ["08514", "นายปฏิภาณ  ติมัต", "แดง"], ["07436", "นางสาวช่อฟ้า สุทธิไสย", "น้ำเงิน"], ["07470", "นางสาวฐัชชนันท์   ยืนยาว", "เขียว"], ["07480", "นางสาวสุกัลยา  สายวงค์", "เหลือง"], ["07481", "นางสาวสุทธิกานต์  ดวงเพ็ง", "น้ำเงิน"], ["07504", "นางสาวขวัญหทัย สายวงค์", "แดง"], ["07505", "นางสาวชยุดา  สินสะรา", "เขียว"], ["07538", "นางสาวจิราพัชร  ศรีมังคละ", "เหลือง"], ["07541", "นางสาวปพิชญา  โคตธารินทร์", "เขียว"], ["07547", "นางสาววิรวรรณ  แก้ววงษา", "แดง"], ["07552", "นางสาวพัฒติพร แสนวัง", "เหลือง"], ["07578", "นางสาววรรณวิศา สุกรี", "แดง"], ["07990", "นางสาวลลินดา  ลายรินทร์", "น้ำเงิน"], ["08516", "นางสาวนิภาภรณ์  มะลิหอม", "น้ำเงิน"], ["08517", "นางสาวบุญญาพร  เหลาทอง", "เขียว"], ["08518", "นางสาวเบญญาภา  พิมพ์ไชย", "เขียว"], ["08520", "นางสาวรัตติพร  บัวตะคา", "เหลือง"], ["08521", "นางสาววรัญญา  บุรารัตน์", "น้ำเงิน"], ["08522", "นางสาววาสนา หว้าน้ำคำ", "เขียว"], ["08523", "นางสาววิไลพร ลื่นกลิ่น", "แดง"], ["08524", "นางสาวศิริรัตน์ หว้าน้ำคำ", "เหลือง"], ["08525", "นางสาวอภิสรา  นาคีรักษ์", "น้ำเงิน"], ["08526", "นางสาวปิยะธิดา  รักวงค์ษา", "เขียว"], ["08844", "นางสาวกฤติมา โกสันต์", "เขียว"]], "63": [["07417", "นายจารุกร  เสนคราม", "เหลือง"], ["07426", "นายวีรภัทร โสระเม็ก", "น้ำเงิน"], ["07453", "นายชัยวัฒน์ วงศ์ใหญ่", "เขียว"], ["07459", "นายปกาสิต เสนาะศัพย์", "แดง"], ["07489", "นายณรงค์ฤทธิ์  คำสี", "เหลือง"], ["07490", "นายณัฐชนน  อนันต์", "เหลือง"], ["07526", "นายธีรพัฒน์ แสงคำ", "น้ำเงิน"], ["07531", "นายภูมิชนก  ไสยา", "เขียว"], ["07556", "นายณัฐพล  สารสุข", "เหลือง"], ["07565", "นายลัทธพล ยอดวงษา", "น้ำเงิน"], ["08528", "นายคณิศร มงคล", "แดง"], ["08529", "นายจีรภัทร์  สอนโคตร", "น้ำเงิน"], ["08530", "นายชัชวาลย์ ขุนแก้ว", "เหลือง"], ["08531", "นายทิวัตถ์  กงล้อม", "เขียว"], ["08532", "นายธนกฤต  แสงเดือน", "เหลือง"], ["08533", "นายธีรภัทร ศุภลักษณ์", "แดง"], ["08534", "นายพงษ์ศักดิ์  จันทะบุตร", "เหลือง"], ["08535", "นายสิรภัทร เข็มกลัดทอง", "น้ำเงิน"], ["07431", "นางสาวกวินธิดา  วันแต่ง", "เขียว"], ["07472", "นางสาวเนตรนภา  นบตะนา", "เหลือง"], ["07475", "นางสาวพรนภัส  วงค์ศรีชา", "น้ำเงิน"], ["07477", "นางสาวเพชรมณี  นามพรมมา", "เขียว"], ["07503", "นางสาวขนิษฐา  พรมสุวรรณ์", "แดง"], ["07510", "นางสาวแพรพลอย  ศรีวงษา", "เหลือง"], ["07514", "นางสาววรรวลี  คำสิงห์", "น้ำเงิน"], ["07542", "นางสาวปภาวรินท์  กลำเงิน", "เขียว"], ["07576", "นางสาวรัตนาวลี ทองจันทร์", "เหลือง"], ["08515", "นางสาวกิตรดา  ศรีทอง", "เหลือง"], ["08536", "นางสาวจุฑามาศ วงศ์ใหญ่", "แดง"], ["08537", "นางสาวชลธิชา พุดชา", "น้ำเงิน"], ["08538", "นางสาวชัญญา  ชาวินิจ", "เขียว"], ["08540", "นางสาวธัญจิรา โมลานิล", "เหลือง"], ["08541", "นางสาวประณัฐดา จันทร์ตรี", "เขียว"], ["08542", "นางสาวปวีณ์ธิดา  ผกาอบ", "แดง"], ["08543", "นางสาวปาลีรัฐ  ปรานันต์", "เหลือง"], ["08544", "นางสาวอลิสดา  ไชยเทพ", "เขียว"], ["08545", "นางสาวกมลวรรณ ไขประภาย", "แดง"], ["08596", "นางสาวพรทิพย์  สมปาน", "แดง"]], "64": [["07207", "นายธวัลธร  หล้าคำ", "เหลือง"], ["07450", "นายกมลภู  โสระเม็ก", "เขียว"], ["07458", "นายเบญจพล โกตะรา", "แดง"], ["07462", "นายรพีภัทร  ผ่องพุทธ", "เหลือง"], ["07463", "นายวิวัฒนชัย หงษ์สุข", "น้ำเงิน"], ["07466", "นายเอกวุฒิ  สะดา", "น้ำเงิน"], ["07486", "นายเกียรติศักดิ์ ระนะสวาย", "แดง"], ["07488", "นายชัยวัฒน์  เบ็ญจะพันธ์", "เหลือง"], ["07492", "นายธีรภัทร ชื่นบาล", "เขียว"], ["07501", "นายอภิวัฒน์  สะดอนรัตน์", "เขียว"], ["07521", "นายคีตภัทร  ศรีคำ", "แดง"], ["07561", "นายเพทาย ปักการะนัง", "เหลือง"], ["07563", "นายรพีภัทร กะวันทา", "น้ำเงิน"], ["07587", "นายชยางกูร  เติมโภค", "เขียว"], ["07589", "นายโชคมงคล  สิงห์โต", "แดง"], ["07599", "นายพงษ์ศิริ  ครกกระโทก", "เหลือง"], ["08547", "นายภานุ  ลุนภูเขียว", "เขียว"], ["08548", "นายภวัต  อุ่นพงษ์", "เขียว"], ["07445", "นางสาวสรัลพร สมบูรณ์", "น้ำเงิน"], ["07469", "นางสาวณัฐชา เจริญสุข", "เขียว"], ["07474", "นางสาวบุตรธิมา ชนะพล", "แดง"], ["07479", "นางสาววริศรา  จันทร์ดาคูณ", "เหลือง"], ["07506", "นางสาวชาลิณี  ปะติ", "น้ำเงิน"], ["07513", "นางสาวลักษิกา มาลัยพวง", "เขียว"], ["07517", "นางสาวอภิญญา วิลาวิลย์", "แดง"], ["07573", "นางสาวปนัดดา  สุจริต", "เหลือง"], ["07998", "นางสาวนันท์ธีรา  เจริญ", "น้ำเงิน"], ["08549", "นางสาวญาดาวดี  บุญเพ็ง", "แดง"], ["08550", "นางสาวธิดารัตน์  สว่างภพ", "เหลือง"], ["08551", "นางสาวน้ำฝน เกาะเกตุ", "น้ำเงิน"], ["08552", "นางสาวบัณฑิตา แพงพรมมา", "เขียว"], ["08554", "นางสาวปรีชญา เปรียบสม", "แดง"], ["08555", "นางสาวพัชราพร  อุ่มภูธร", "เหลือง"], ["08556", "นางสาวพัชราภรณ์  ดวงแก้ว", "น้ำเงิน"], ["08557", "นางสาววริสา แรกเรียง", "เขียว"], ["08558", "นางสาวสุพิชชา  มงคลเสริม", "แดง"], ["08559", "นางสาวอธิชา  ศรีสมุทร", "เหลือง"], ["08560", "นางสาวอรปรียา  คำสุข", "น้ำเงิน"], ["08561", "นางสาวอลัมพุสา พลคำมาก", "เขียว"], ["08562", "นางสาวอุษณา  กองธรรม", "แดง"], ["08563", "นางสาวเบญญาภา  จันทะมา", "น้ำเงิน"]], "65": [["07494", "นายพัฒนพล  กลั่นกลางดอน", "แดง"], ["07497", "นายวีระพงษ์  ดาสา", "เหลือง"], ["07498", "นายสรนันท์  สมบูรณ์", "น้ำเงิน"], ["07557", "นายธนพล รัตนทิพย์", "เขียว"], ["07595", "นายธีรชัย  กองไตรศรี", "เขียว"], ["07603", "นายรังสิมัน  เพิ่มสุวรรณ", "น้ำเงิน"], ["07692", "นายธวัชชัย บำรุง", "แดง"], ["08564", "นายเมธี เสาทอง", "เหลือง"], ["08565", "นายถิรวัฒน์  หงษ์คำ", "น้ำเงิน"], ["08566", "นายวัชรพล เกษแก้ว", "เหลือง"], ["08567", "นายวีระพันธ์ ศรีโพธิ์", "เขียว"], ["08568", "นายสมจิตร คำพูล", "แดง"], ["08569", "นายสรธร  ดวงมณี", "เขียว"], ["08570", "นายสิทธินนท์ แสนทวีสุข", "เหลือง"], ["08571", "นายสิทธิพล  อาษา", "แดง"], ["08572", "นายสุตนันท์ แสนทวีสุข", "น้ำเงิน"], ["08573", "นายอภิรัตน์ ดีวงศ์", "เขียว"], ["08574", "นายอภิวัฒน์  ชมภูพื้น", "แดง"], ["08575", "นายอลงกรณ์ ถาวร", "เหลือง"], ["07433", "นางสาวชฎาพร  ทุมทอง", "แดง"], ["07443", "นางสาววรกานต์  ศรีนอคำ", "เหลือง"], ["07473", "นางสาวบัณฑิตา กุมภะกะ", "น้ำเงิน"], ["07476", "นางสาวพัชริดา  พงษ์เพชร", "แดง"], ["07482", "นางสาวสุภาวดี ครองชัย", "เขียว"], ["07579", "นางสาววิมลสิริ  ทองรส", "เหลือง"], ["07580", "นางสาวศิริรัตน์  ครองชัย", "น้ำเงิน"], ["07581", "นางสาวสาวินี  นัยนิจ", "เขียว"], ["07582", "นางสาวสิวานันท์  ฤทธิเดช", "แดง"], ["07992", "นางสาวอรวรา บุญใหญ่", "เขียว"], ["08290", "นางสาวอริสา คำจันทร์", "เขียว"], ["08291", "นางสาวสุตาภัทร วงษ์ตะลา", "เหลือง"], ["08576", "นางสาวณัฐกมล โพธิไชย", "น้ำเงิน"], ["08577", "นางสาวนาตาลี สุฉายา", "เขียว"], ["08578", "นางสาววราภรณ์  ชิณวงศ์", ""], ["08579", "นางสาววิมลรัตน์ ขาวสะอาด", "แดง"], ["08580", "นางสาววิศา  นักบุญ", "เหลือง"], ["08581", "นางสาวสุพัตรา กล่ำพุทธา", "น้ำเงิน"], ["09062", "นางสาวศิริลักษณ์  ไชยเทพ", "แดง"]]};
+
+let scoreRules = {max:100, late:10, absent:20, leave:5};
+let curSession = 'morning';
+let curClass = '';
+let attendance = {};
+let savedToday = {};
+
+function today(){return new Date().toISOString().split('T')[0];}
+function formatTH(d){
+  const dt=new Date(d+'T00:00:00');
+  const days=['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
+  const m=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+  return `วัน${days[dt.getDay()]} ${dt.getDate()} ${m[dt.getMonth()]} ${dt.getFullYear()+543}`;
+}
+
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('pg-'+id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function goCheckin(){
+  showPage('checkin');
+  document.getElementById('ci-date').textContent = formatTH(today());
+  populateSel('ci-class', true);
+}
+
+function goAdmin(){
+  showPage('login');
+  document.getElementById('pw-input').value='';
+  document.getElementById('login-err').textContent='';
+}
+
+function doLogin(){
+  if(document.getElementById('pw-input').value === ADMIN_PASS){
+    showPage('admin');
+    populateSel('adm-class', false);
+    populateSel('conduct-class', true);
+    document.getElementById('adm-date').value = today();
+    loadTodayStats();
+    switchTab('stats', document.getElementById('bn-stats'));
+  } else {
+    document.getElementById('login-err').textContent='รหัสผ่านไม่ถูกต้อง';
+  }
+}
+
+function doLogout(){showPage('home');}
+
+function populateSel(id, withEmpty){
+  const el = document.getElementById(id);
+  if(!el) return;
+  el.innerHTML = (withEmpty ? '<option value="">— เลือกชั้นเรียน —</option>' : '<option value="">— ทุกชั้น —</option>') +
+    Object.entries(CLASSES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+}
+
+function setSess(s, btn){
+  curSession = s;
+  document.querySelectorAll('.sess-btn').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  if(curClass) loadClass();
+}
+
+function getStudents(cls){return STUDENTS[cls]||[];}
+
+function loadClass(){
+  const cls = document.getElementById('ci-class').value;
+  curClass = cls;
+  if(!cls){
+    document.getElementById('ci-card').innerHTML='<div style="padding:40px;text-align:center;font-size:13px;color:#bbb">เลือกชั้นเรียนเพื่อเริ่มเช็คแถว</div>';
+    updateCounts(); return;
+  }
+  const key = `${cls}_${today()}_${curSession}`;
+  if(savedToday[key]){
+    setNotice('ci-notice','success','✅ บันทึกแถวนี้ไปแล้วในวันนี้');
+  } else {
+    setNotice('ci-notice','info','กดปุ่มสถานะแต่ละคน แล้วกด "บันทึกลง Sheets"');
+  }
+  renderList(cls);
+  updateCounts();
+}
+
+function renderList(cls){
+  const students = getStudents(cls);
+  if(!students.length){
+    document.getElementById('ci-card').innerHTML='<div style="padding:30px;text-align:center;font-size:13px;color:#bbb">ไม่พบข้อมูลนักเรียน</div>';
+    return;
+  }
+  document.getElementById('ci-card').innerHTML = students.map((s,i)=>{
+    const k = `${cls}_${today()}_${curSession}_${s[0]}`;
+    const cur = attendance[k]||'present';
+    const sc = {'present':'sel-p','late':'sel-l','absent':'sel-a','leave':'sel-lv'};
+    return `<div class="s-item">
+      <div class="s-no">${i+1}</div>
+      <div class="s-info">
+        <div class="s-name">${s[1]}</div>
+        <div class="s-id">${s[0]} | สี${s[2]}</div>
+      </div>
+      <div class="att-btns">
+        <div class="ab ${cur==='present'?'sel-p':''}" onclick="setAtt('${cls}','${s[0]}','present',this)">มา</div>
+        <div class="ab ${cur==='late'?'sel-l':''}" onclick="setAtt('${cls}','${s[0]}','late',this)">สาย</div>
+        <div class="ab ${cur==='absent'?'sel-a':''}" onclick="setAtt('${cls}','${s[0]}','absent',this)">ขาด</div>
+        <div class="ab ${cur==='leave'?'sel-lv':''}" onclick="setAtt('${cls}','${s[0]}','leave',this)">ลา</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function setAtt(cls, sid, status, btn){
+  const k = `${cls}_${today()}_${curSession}_${sid}`;
+  attendance[k] = status;
+  const row = btn.closest('.att-btns');
+  row.querySelectorAll('.ab').forEach(b=>b.className='ab');
+  const sc = {'present':'sel-p','late':'sel-l','absent':'sel-a','leave':'sel-lv'};
+  btn.className = 'ab ' + sc[status];
+  updateCounts();
+}
+
+function updateCounts(){
+  const cls = curClass;
+  if(!cls){['p','l','a','lv'].forEach(x=>document.getElementById('cn-'+x).textContent='0');return;}
+  let p=0,l=0,a=0,lv=0;
+  getStudents(cls).forEach(s=>{
+    const st = attendance[`${cls}_${today()}_${curSession}_${s[0]}`]||'present';
+    if(st==='present')p++; else if(st==='late')l++; else if(st==='absent')a++; else lv++;
+  });
+  document.getElementById('cn-p').textContent=p;
+  document.getElementById('cn-l').textContent=l;
+  document.getElementById('cn-a').textContent=a;
+  document.getElementById('cn-lv').textContent=lv;
+}
+
+function markAll(){
+  if(!curClass){return;}
+  getStudents(curClass).forEach(s=>{
+    attendance[`${curClass}_${today()}_${curSession}_${s[0]}`]='present';
+  });
+  renderList(curClass);
+  updateCounts();
+}
+
+function setNotice(id, type, msg){
+  const el = document.getElementById(id);
+  if(!el) return;
+  el.innerHTML = msg ? `<div class="notice ${type}">${msg}</div>` : '';
+}
+
+function statusTH(s){return s==='present'?'มา':s==='late'?'สาย':s==='absent'?'ขาด':'ลา';}
+function statusBadge(s){
+  const m={มา:'bp',สาย:'bl',ขาด:'ba',ลา:'blv'};
+  return `<span class="badge ${m[s]||'bg'}">${s||'—'}</span>`;
+}
+
+function saveToSheets(){
+  const cls = curClass;
+  if(!cls){setNotice('ci-notice','error','กรุณาเลือกชั้นเรียนก่อน');return;}
+  const students = getStudents(cls);
+  const records = students.map(s=>({
+    date: today(),
+    session: curSession==='morning'?'เช้า':'เย็น',
+    className: CLASSES[cls],
+    studentId: s[0],
+    studentName: s[1],
+    color: s[2],
+    status: statusTH(attendance[`${cls}_${today()}_${curSession}_${s[0]}`]||'present')
+  }));
+  const btn = document.getElementById('save-btn');
+  btn.innerHTML='<span class="spinner"></span> กำลังบันทึก...';
+  btn.disabled = true;
+  setNotice('ci-notice','loading','⏳ กำลังส่งข้อมูลไปยัง Google Sheets...');
+  fetch(SCRIPT_URL, {method:'POST', body:JSON.stringify({records}), headers:{'Content-Type':'text/plain'}})
+    .then(r=>r.json())
+    .then(d=>{
+      btn.innerHTML='<i class="ti ti-device-floppy"></i> บันทึกลง Sheets';
+      btn.disabled=false;
+      savedToday[`${cls}_${today()}_${curSession}`]=true;
+      setNotice('ci-notice','success',`✅ บันทึก ${d.count||records.length} รายการสำเร็จ!`);
+    })
+    .catch(()=>{
+      btn.innerHTML='<i class="ti ti-device-floppy"></i> บันทึกลง Sheets';
+      btn.disabled=false;
+      setNotice('ci-notice','error','❌ เชื่อมต่อ Sheets ไม่ได้ กรุณาลองใหม่');
+    });
+}
+
+function loadTodayStats(){
+  setNotice('adm-notice','loading','⏳ กำลังโหลดสถิติ...');
+  fetch(SCRIPT_URL+'?action=stats&date='+today())
+    .then(r=>r.json())
+    .then(d=>{
+      document.getElementById('adm-p').textContent = d.present??'0';
+      document.getElementById('adm-l').textContent = d.late??'0';
+      document.getElementById('adm-a').textContent = d.absent??'0';
+      document.getElementById('adm-lv').textContent = d.leave??'0';
+      setNotice('adm-notice','','');
+    })
+    .catch(()=>{
+      ['adm-p','adm-l','adm-a','adm-lv'].forEach(id=>document.getElementById(id).textContent='0');
+      setNotice('adm-notice','','');
+    });
+}
+
+function loadReport(){
+  const cls = document.getElementById('adm-class').value;
+  const date = document.getElementById('adm-date').value;
+  const sess = document.getElementById('adm-sess').value;
+  setNotice('adm-notice','loading','⏳ กำลังโหลดข้อมูล...');
+  document.getElementById('report-card').innerHTML='<div style="padding:30px;text-align:center;font-size:13px;color:#bbb">กำลังโหลด...</div>';
+  const url = SCRIPT_URL+`?action=report&date=${date}&class=${encodeURIComponent(cls?CLASSES[cls]:'')}`;
+  fetch(url)
+    .then(r=>r.json())
+    .then(d=>{
+      setNotice('adm-notice','','');
+      let rows = d.rows||[];
+      if(sess) rows = rows.filter(r=>r[1]===sess);
+      if(!rows.length){
+        document.getElementById('report-card').innerHTML='<div style="padding:30px;text-align:center;font-size:13px;color:#bbb">ไม่พบข้อมูลในวันที่เลือก</div>';
+        return;
+      }
+      document.getElementById('report-card').innerHTML = rows.slice(0,80).map(r=>`
+        <div class="report-row">
+          <div>
+            <div class="rr-name">${r[4]||''}</div>
+            <div class="rr-sub">${r[2]||''} | ${r[1]==='เช้า'?'แถวเช้า':'แถวเย็น'} | ${r[3]||''}</div>
+          </div>
+          ${statusBadge(r[6]||'—')}
+        </div>`).join('');
+    })
+    .catch(()=>{
+      setNotice('adm-notice','error','ดึงข้อมูลไม่ได้ กรุณาลองใหม่');
+      document.getElementById('report-card').innerHTML='';
+    });
+}
+
+function loadConduct(){
+  const cls = document.getElementById('conduct-class').value;
+  if(!cls){document.getElementById('conduct-card').innerHTML='<div style="padding:30px;text-align:center;font-size:13px;color:#bbb">เลือกชั้นเรียน</div>';return;}
+  setNotice('conduct-notice','loading','⏳ กำลังโหลด...');
+  fetch(SCRIPT_URL+`?action=report&class=${encodeURIComponent(CLASSES[cls])}`)
+    .then(r=>r.json())
+    .then(d=>{
+      setNotice('conduct-notice','','');
+      const students = getStudents(cls);
+      const rows = d.rows||[];
+      const html = students.map((s,i)=>{
+        const mine = rows.filter(r=>r[3]===s[0]);
+        const late = mine.filter(r=>r[6]==='สาย').length;
+        const absent = mine.filter(r=>r[6]==='ขาด').length;
+        const leave = mine.filter(r=>r[6]==='ลา').length;
+        const score = Math.max(0, scoreRules.max - late*scoreRules.late - absent*scoreRules.absent - leave*scoreRules.leave);
+        const pct = Math.round(score/scoreRules.max*100);
+        let grade='A',gc='bp';
+        if(pct<80){grade='B';gc='blv';}
+        if(pct<70){grade='C';gc='bl';}
+        if(pct<60){grade='D';gc='ba';}
+        return `<div class="conduct-row">
+          <div class="cn-no">${i+1}</div>
+          <div class="cn-name">${s[1]}</div>
+          <div style="display:flex;align-items:center;gap:6px">
+            <div class="score-bar-wrap"><div class="score-bar-fill" style="width:${pct}%"></div></div>
+            <div class="cn-score">${score}</div>
+            <span class="badge ${gc}">${grade}</span>
+          </div>
+        </div>`;
+      }).join('');
+      document.getElementById('conduct-card').innerHTML = html || '<div style="padding:30px;text-align:center;font-size:13px;color:#bbb">ไม่มีข้อมูล</div>';
+    })
+    .catch(()=>{
+      setNotice('conduct-notice','error','ดึงข้อมูลไม่ได้');
+    });
+}
+
+function switchTab(tab, btn){
+  ['stats','conduct','settings'].forEach(t=>{
+    const el=document.getElementById('tab-'+t);
+    if(el) el.style.display = t===tab?'block':'none';
+  });
+  document.querySelectorAll('.bottom-nav .bn').forEach(b=>b.classList.remove('on'));
+  if(btn) btn.classList.add('on');
+  if(tab==='conduct') loadConduct();
+}
+
+function saveScoreSettings(){
+  scoreRules.max = parseInt(document.getElementById('sc-max').value)||100;
+  scoreRules.late = parseInt(document.getElementById('sc-late').value)||10;
+  scoreRules.absent = parseInt(document.getElementById('sc-absent').value)||20;
+  scoreRules.leave = parseInt(document.getElementById('sc-leave').value)||5;
+  document.getElementById('sc-late-show').textContent = '-'+scoreRules.late;
+  document.getElementById('sc-absent-show').textContent = '-'+scoreRules.absent;
+  alert('บันทึกเกณฑ์คะแนนแล้ว');
+}
+
+function changePass(){
+  const np = document.getElementById('new-pw').value.trim();
+  if(!np){document.getElementById('pw-msg').textContent='กรุณาใส่รหัสผ่านใหม่';return;}
+  ADMIN_PASS = np;
+  document.getElementById('new-pw').value='';
+  document.getElementById('pw-msg').textContent='✓ เปลี่ยนรหัสผ่านแล้ว';
+  setTimeout(()=>document.getElementById('pw-msg').textContent='',2500);
+}
+
+
+// ===== STUDENT MANAGEMENT =====
+let editSid = null;
+let editOrigClass = null;
+let deleteSid = null;
+let deleteClass = null;
+let mgFilteredList = [];
+
+function loadManageList() {
+  const cls = document.getElementById('mg-class').value;
+  if (!cls) {
+    document.getElementById('mg-card').innerHTML = '<div style="padding:30px;text-align:center;font-size:13px;color:#bbb">เลือกชั้นเรียน</div>';
+    document.getElementById('mg-search-row').style.display = 'none';
+    return;
+  }
+  document.getElementById('mg-search-row').style.display = 'block';
+  document.getElementById('mg-search').value = '';
+  renderManageList(cls, '');
+}
+
+function filterManageList() {
+  const cls = document.getElementById('mg-class').value;
+  const q = document.getElementById('mg-search').value;
+  renderManageList(cls, q);
+}
+
+function renderManageList(cls, q) {
+  const students = STUDENTS[cls] || [];
+  const filtered = q ? students.filter(s => s[1].includes(q) || s[0].includes(q)) : students;
+  mgFilteredList = filtered;
+  if (!filtered.length) {
+    document.getElementById('mg-card').innerHTML = '<div style="padding:30px;text-align:center;font-size:13px;color:#bbb">ไม่พบนักเรียน</div>';
+    return;
+  }
+  document.getElementById('mg-card').innerHTML = filtered.map((s, i) => {
+    const colorDot = {แดง:'#E24B4A', น้ำเงิน:'#378ADD', เขียว:'#639922', เหลือง:'#BA7517'}[s[2]] || '#ccc';
+    return `<div class="s-item" id="srow-${s[0]}">
+      <div class="s-no">${i+1}</div>
+      <div class="s-info">
+        <div class="s-name">${s[1]}</div>
+        <div class="s-id">${s[0]} &nbsp;|&nbsp; <span style="color:${colorDot};font-weight:500">●</span> ${s[2]}</div>
+      </div>
+      <div style="display:flex;gap:5px;flex-shrink:0">
+        <button class="btn btn-outline btn-sm" onclick="openEditStudent('${cls}','${s[0]}')">
+          <i class="ti ti-edit" style="font-size:14px"></i>
+        </button>
+        <button class="btn btn-sm" style="background:#FCEBEB;color:#A32D2D;border:0.5px solid #F09595" onclick="openDelete('${cls}','${s[0]}','${s[1].replace(/'/g,"&#39;")}')">
+          <i class="ti ti-trash" style="font-size:14px"></i>
+        </button>
+      </div>
+    </div>`;
+  }).join('');
+  setNotice('mg-notice', '', `<div style="font-size:12px;color:#888;margin-bottom:8px">พบ ${filtered.length} คน จาก ${students.length} คน ใน ${CLASSES[cls]}</div>`);
+}
+
+function openAddStudent() {
+  editSid = null;
+  editOrigClass = null;
+  document.getElementById('modal-title').textContent = 'เพิ่มนักเรียน';
+  document.getElementById('m-sid').value = '';
+  document.getElementById('m-sid').disabled = false;
+  document.getElementById('m-name').value = '';
+  document.getElementById('m-color').value = 'แดง';
+  document.getElementById('modal-err').textContent = '';
+  populateSel('m-class', true);
+  const curCls = document.getElementById('mg-class').value;
+  if (curCls) document.getElementById('m-class').value = curCls;
+  document.getElementById('modal-save-btn').textContent = 'เพิ่มนักเรียน';
+  document.getElementById('modal-overlay').style.display = 'flex';
+}
+
+function openEditStudent(cls, sid) {
+  const students = STUDENTS[cls] || [];
+  const s = students.find(x => x[0] === sid);
+  if (!s) return;
+  editSid = sid;
+  editOrigClass = cls;
+  document.getElementById('modal-title').textContent = 'แก้ไขข้อมูลนักเรียน';
+  document.getElementById('m-sid').value = s[0];
+  document.getElementById('m-sid').disabled = true;
+  document.getElementById('m-name').value = s[1];
+  document.getElementById('m-color').value = s[2];
+  document.getElementById('modal-err').textContent = '';
+  populateSel('m-class', true);
+  document.getElementById('m-class').value = cls;
+  document.getElementById('modal-save-btn').textContent = 'บันทึกการแก้ไข';
+  document.getElementById('modal-overlay').style.display = 'flex';
+}
+
+function saveStudent() {
+  const sid = document.getElementById('m-sid').value.trim();
+  const name = document.getElementById('m-name').value.trim();
+  const cls = document.getElementById('m-class').value;
+  const color = document.getElementById('m-color').value;
+  const errEl = document.getElementById('modal-err');
+
+  if (!sid) { errEl.textContent = 'กรุณากรอกเลขประจำตัว'; return; }
+  if (!name) { errEl.textContent = 'กรุณากรอกชื่อ-สกุล'; return; }
+  if (!cls) { errEl.textContent = 'กรุณาเลือกชั้นเรียน'; return; }
+  errEl.textContent = '';
+
+  if (editSid) {
+    // EDIT mode
+    if (editOrigClass !== cls) {
+      // Move class: remove from old, add to new
+      STUDENTS[editOrigClass] = STUDENTS[editOrigClass].filter(s => s[0] !== editSid);
+    } else {
+      const idx = STUDENTS[cls].findIndex(s => s[0] === editSid);
+      if (idx >= 0) STUDENTS[cls][idx] = [sid, name, color];
+    }
+    if (editOrigClass !== cls) {
+      if (!STUDENTS[cls]) STUDENTS[cls] = [];
+      STUDENTS[cls].push([sid, name, color]);
+    }
+  } else {
+    // ADD mode — check dup
+    for (const k of Object.keys(STUDENTS)) {
+      if (STUDENTS[k].find(s => s[0] === sid)) {
+        errEl.textContent = `เลขประจำตัว ${sid} มีอยู่แล้วในระบบ`;
+        return;
+      }
+    }
+    if (!STUDENTS[cls]) STUDENTS[cls] = [];
+    STUDENTS[cls].push([sid, name, color]);
+  }
+
+  document.getElementById('modal-overlay').style.display = 'none';
+  // Refresh list
+  const curCls = document.getElementById('mg-class').value;
+  if (curCls) renderManageList(curCls, document.getElementById('mg-search').value || '');
+  setNotice('mg-notice', 'success', editSid ? `✅ แก้ไขข้อมูล ${name} แล้ว` : `✅ เพิ่ม ${name} สำเร็จ`);
+  // Update checkin class dropdown if open
+  if (curCls) populateSel('ci-class', true);
+}
+
+function openDelete(cls, sid, name) {
+  deleteSid = sid;
+  deleteClass = cls;
+  document.getElementById('del-name').textContent = `${name} (${sid}) ${CLASSES[cls]}`;
+  document.getElementById('del-overlay').style.display = 'flex';
+}
+
+function confirmDelete() {
+  if (!deleteSid || !deleteClass) return;
+  STUDENTS[deleteClass] = (STUDENTS[deleteClass] || []).filter(s => s[0] !== deleteSid);
+  document.getElementById('del-overlay').style.display = 'none';
+  const curCls = document.getElementById('mg-class').value;
+  if (curCls) renderManageList(curCls, document.getElementById('mg-search').value || '');
+  setNotice('mg-notice', 'success', '🗑 ลบนักเรียนออกจากระบบแล้ว');
+  deleteSid = null; deleteClass = null;
+}
+
+function closeModal(e) {
+  if (e.target === document.getElementById('modal-overlay')) {
+    document.getElementById('modal-overlay').style.display = 'none';
+  }
+}
+
+// Patch switchTab to handle manage
+const _origSwitchTab = switchTab;
+switchTab = function(tab, btn) {
+  _origSwitchTab(tab, btn);
+  if (tab === 'manage') {
+    populateSel('mg-class', true);
+    const curCls = document.getElementById('mg-class').value;
+    if (!curCls) document.getElementById('mg-card').innerHTML = '<div style="padding:30px;text-align:center;font-size:13px;color:#bbb">เลือกชั้นเรียน</div>';
+  }
+};
+
+// init
+document.getElementById('adm-date').value = today();
+</script>
+</body>
+</html>
